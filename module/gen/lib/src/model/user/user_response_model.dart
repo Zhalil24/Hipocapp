@@ -12,7 +12,10 @@ class UserResponseModel extends INetworkModel<UserResponseModel> with EquatableM
   final User? user;
   final String? message;
 
-  UserResponseModel({this.isSuccess, this.user, this.message});
+  /// Why a login failed, e.g. "email_not_confirmed" or "awaiting_approval".
+  final String? code;
+
+  UserResponseModel({this.isSuccess, this.user, this.message, this.code});
 
   factory UserResponseModel.fromJson(Map<String, dynamic> json) => _$UserResponseModelFromJson(json);
 
@@ -23,5 +26,5 @@ class UserResponseModel extends INetworkModel<UserResponseModel> with EquatableM
   UserResponseModel fromJson(Map<String, dynamic> json) => UserResponseModel.fromJson(json);
 
   @override
-  List<Object?> get props => [isSuccess, user, message];
+  List<Object?> get props => [isSuccess, user, message, code];
 }

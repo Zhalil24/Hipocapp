@@ -47,12 +47,10 @@ final class LoginViewModel extends BaseCubit<LoginViewState> {
     );
     final response = await _authenticationOperationService.userLogin(userLoginModel: userLoginModel);
     setServiceRespnonse(response?.message);
-    if (response?.user != null) {
-      await _saveItem(
-        response?.user?.accessToken?.token ?? '',
-        response?.user?.id ?? 0,
-        response?.user?.username ?? '',
-      );
+    final user = response?.user;
+    final token = user?.accessToken?.token ?? '';
+    if (response?.isSuccess == true && user != null && token.isNotEmpty) {
+      await _saveItem(user);
       return true;
     }
     changeLoading();
@@ -74,12 +72,20 @@ final class LoginViewModel extends BaseCubit<LoginViewState> {
     return isSuccess;
   }
 
-  Future<void> _saveItem(String token, int userId, String userName) async {
+  Future<void> _saveItem(User user) async {
+    final expiration = user.accessToken?.expiration;
     await _userCacheOperation.add(
       UserCacheModel(
-        token: token,
-        userId: userId,
-        userName: userName,
+        token: user.accessToken?.token ?? '',
+        userId: user.id ?? 0,
+        userName: user.username ?? '',
+        refreshToken: user.accessToken?.reToken ?? '',
+        // The API sends UTC; a value without a zone must not be read as local time.
+        tokenExpiration: expiration == null
+            ? null
+            : expiration.isUtc
+                ? expiration
+                : DateTime.utc(expiration.year, expiration.month, expiration.day, expiration.hour, expiration.minute, expiration.second),
       ),
     );
     await _productViewModel.onLoginSuccess();

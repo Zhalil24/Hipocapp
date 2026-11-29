@@ -18,6 +18,9 @@ class ChatMessageListWidget extends StatelessWidget {
     required this.messageList,
     required this.groupMessageList,
     required this.scrollController,
+    this.isPeerTyping = false,
+    this.onRetryPrivate,
+    this.onRetryGroup,
   });
 
   final bool isLoading;
@@ -26,6 +29,9 @@ class ChatMessageListWidget extends StatelessWidget {
   final List<MessageListModel> messageList;
   final List<GroupMessageModel> groupMessageList;
   final ScrollController scrollController;
+  final bool isPeerTyping;
+  final ValueChanged<MessageListModel>? onRetryPrivate;
+  final ValueChanged<GroupMessageModel>? onRetryGroup;
 
   @override
   Widget build(BuildContext context) {
@@ -175,32 +181,46 @@ class ChatMessageListWidget extends StatelessWidget {
       );
     }
 
+    final messageCount = isGroupConversation ? groupMessageList.length : messageList.length;
+    // The list is reversed, so index 0 (the typing bubble) sits at the bottom.
+    final typingOffset = isPeerTyping ? 1 : 0;
+
     return ListView.builder(
       controller: scrollController,
       reverse: true,
       padding: EdgeInsets.fromLTRB(normal, normal, normal, low * 1.2),
-      itemCount:
-          isGroupConversation ? groupMessageList.length : messageList.length,
+      itemCount: messageCount + typingOffset,
       itemBuilder: (context, index) {
+        if (isPeerTyping && index == 0) {
+          return const _TypingBubble();
+        }
+        final itemIndex = index - typingOffset;
         if (isGroupConversation) {
-          final reversedIndex = groupMessageList.length - 1 - index;
-          final message = groupMessageList[reversedIndex];
+          final message = groupMessageList[groupMessageList.length - 1 - itemIndex];
           final isMe = message.fromUserId == currentUserId;
           return GroupMessageContainerWidget(
+            key: ValueKey(message.clientMessageId ?? 'g${message.id}-$itemIndex'),
             userName: message.fromUserName ?? '',
             isMe: isMe,
             date: message.sentOn ?? '',
             message: message.messageText ?? '',
+            isPending: message.isPending,
+            isFailed: message.isFailed,
+            onRetry: () => onRetryGroup?.call(message),
           );
         }
 
-        final reversedIndex = messageList.length - 1 - index;
-        final message = messageList[reversedIndex];
+        final message = messageList[messageList.length - 1 - itemIndex];
         final isMe = message.fromUserId == currentUserId;
         return MessageContainerWidget(
+          key: ValueKey(message.clientMessageId ?? 'p${message.id}-$itemIndex'),
           isMe: isMe,
           date: message.sentAt ?? '',
           message: message.messageText ?? '',
+          isPending: message.isPending,
+          isFailed: message.isFailed,
+          isRead: message.isRead ?? false,
+          onRetry: () => onRetryPrivate?.call(message),
         );
       },
     );
@@ -227,6 +247,57 @@ class _ChatEmptyState extends StatelessWidget {
           icon: icon,
           title: title,
           message: message,
+        ),
+      ),
+    );
+  }
+}
+
+/// Three dots bouncing while the other side types.
+class _TypingBubble extends StatefulWidget {
+  const _TypingBubble();
+
+  @override
+  State<_TypingBubble> createState() => _TypingBubbleState();
+}
+
+class _TypingBubbleState extends State<_TypingBubble> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 900))..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.72),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: AnimatedBuilder(
+          animation: _controller,
+          builder: (context, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (i) {
+              final phase = (_controller.value - i * 0.2) % 1.0;
+              final lift = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Transform.translate(
+                  offset: Offset(0, -4 * lift),
+                  child: CircleAvatar(radius: 3.5, backgroundColor: colorScheme.onSurfaceVariant),
+                ),
+              );
+            }),
+          ),
         ),
       ),
     );

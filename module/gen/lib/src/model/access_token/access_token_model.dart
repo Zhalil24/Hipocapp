@@ -12,6 +12,7 @@ class AccessTokenModel extends INetworkModel<AccessTokenModel> with EquatableMix
     this.token,
     this.reToken,
     this.expiration,
+    this.refreshTokenExpiration,
   });
 
   factory AccessTokenModel.fromJson(Map<String, dynamic> json) => _$AccessTokenModelFromJson(json);
@@ -20,8 +21,11 @@ class AccessTokenModel extends INetworkModel<AccessTokenModel> with EquatableMix
   final String? reToken;
   final DateTime? expiration;
 
+  /// When the refresh token (reToken) stops working.
+  final DateTime? refreshTokenExpiration;
+
   @override
-  List<Object?> get props => [token, reToken, expiration];
+  List<Object?> get props => [token, reToken, expiration, refreshTokenExpiration];
 
   @override
   AccessTokenModel fromJson(Map<String, dynamic> json) => _$AccessTokenModelFromJson(json);
@@ -32,11 +36,13 @@ class AccessTokenModel extends INetworkModel<AccessTokenModel> with EquatableMix
     String? token,
     String? reToken,
     DateTime? expiration,
+    DateTime? refreshTokenExpiration,
   }) {
     return AccessTokenModel(
       token: token ?? this.token,
       reToken: reToken ?? this.reToken,
       expiration: expiration ?? this.expiration,
+      refreshTokenExpiration: refreshTokenExpiration ?? this.refreshTokenExpiration,
     );
   }
 }

@@ -9,6 +9,8 @@ final class ChatViewState extends Equatable {
     this.currentUserId,
     this.groupMessageList,
     this.userName,
+    this.typingUntil,
+    this.isGroupClosed = false,
   });
 
   static const Object _sentinel = Object();
@@ -20,6 +22,14 @@ final class ChatViewState extends Equatable {
   final int? currentUserId;
   final String? userName;
 
+  /// "typing…" is shown until this time.
+  final DateTime? typingUntil;
+
+  /// The user was removed from the open group or it was deleted.
+  final bool isGroupClosed;
+
+  bool get isPeerTyping => typingUntil != null && typingUntil!.isAfter(DateTime.now());
+
   @override
   List<Object?> get props => [
         isLoading,
@@ -28,6 +38,8 @@ final class ChatViewState extends Equatable {
         currentUserId,
         groupMessageList,
         userName,
+        typingUntil,
+        isGroupClosed,
       ];
 
   ChatViewState copyWith({
@@ -37,6 +49,8 @@ final class ChatViewState extends Equatable {
     List<GroupMessageModel>? groupMessageList,
     int? currentUserId,
     String? userName,
+    Object? typingUntil = _sentinel,
+    bool? isGroupClosed,
   }) {
     return ChatViewState(
       isLoading: isLoading ?? this.isLoading,
@@ -47,6 +61,8 @@ final class ChatViewState extends Equatable {
       currentUserId: currentUserId ?? this.currentUserId,
       groupMessageList: groupMessageList ?? this.groupMessageList,
       userName: userName ?? this.userName,
+      typingUntil: identical(typingUntil, _sentinel) ? this.typingUntil : typingUntil as DateTime?,
+      isGroupClosed: isGroupClosed ?? this.isGroupClosed,
     );
   }
 }

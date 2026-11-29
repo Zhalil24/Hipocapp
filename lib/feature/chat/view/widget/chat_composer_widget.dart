@@ -11,12 +11,16 @@ class ChatComposerWidget extends StatelessWidget {
     required this.focusNode,
     required this.isGroupConversation,
     required this.onSend,
+    this.onChanged,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool isGroupConversation;
   final Future<void> Function() onSend;
+
+  /// Called while typing (the view model throttles the "typing…" signal).
+  final VoidCallback? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +46,9 @@ class ChatComposerWidget extends StatelessWidget {
               minLines: 1,
               maxLines: 4,
               textCapitalization: TextCapitalization.sentences,
+              onChanged: (value) {
+                if (value.isNotEmpty) onChanged?.call();
+              },
               decoration: InputDecoration(
                 hintText: isGroupConversation
                     ? LocaleKeys.chat_composer_hint_group.tr()

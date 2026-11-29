@@ -5,6 +5,7 @@ import 'package:hipocapp/feature/chat/view/mixin/chat_view_mixin.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_app_bar.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_background_widget.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_page_content_widget.dart';
+import 'package:hipocapp/feature/chat/view/widget/chat_user_menu.dart';
 import 'package:hipocapp/feature/chat/view_model/chat_view_model.dart';
 import 'package:hipocapp/feature/chat/view_model/state/chat_view_state.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
@@ -70,6 +71,14 @@ class _ChatViewState extends BaseState<ChatView> with ChatViewMixin {
                 onProfileTap: !isGroupConversation && widget.toUserId != null
                     ? _openProfile
                     : null,
+                actions: !isGroupConversation && widget.toUserId != null
+                    ? [
+                        ChatUserMenu(
+                          userId: widget.toUserId!,
+                          userName: widget.toUserName ?? '',
+                        ),
+                      ]
+                    : null,
               ),
               resizeToAvoidBottomInset: true,
               body: BlocBuilder<ChatViewModel, ChatViewState>(
@@ -81,6 +90,9 @@ class _ChatViewState extends BaseState<ChatView> with ChatViewMixin {
                     focusNode: inputFocusNode,
                     scrollController: scrollController,
                     onSend: sendCurrentMessage,
+                    onTyping: chatViewModel.onTyping,
+                    onRetryPrivate: chatViewModel.retryPrivateMessage,
+                    onRetryGroup: chatViewModel.retryGroupMessage,
                   );
                 },
               ),

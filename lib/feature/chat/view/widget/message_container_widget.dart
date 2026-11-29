@@ -9,12 +9,26 @@ class MessageContainerWidget extends StatelessWidget {
     required this.message,
     required this.date,
     this.senderName,
+    this.isPending = false,
+    this.isFailed = false,
+    this.isRead = false,
+    this.onRetry,
   });
 
   final bool isMe;
   final String message;
   final String date;
   final String? senderName;
+
+  /// Waiting for the server: shown dimmed with a small spinner.
+  final bool isPending;
+
+  /// Not sent; tapping "Tekrar dene" sends it again without creating a duplicate.
+  final bool isFailed;
+
+  /// The other user read it (✓✓); only shown on my messages.
+  final bool isRead;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +37,15 @@ class MessageContainerWidget extends StatelessWidget {
     final normal = context.sized.normalValue;
     final low = context.sized.lowValue;
 
-    return Align(
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) => Opacity(
+        opacity: value * (isPending ? 0.7 : 1),
+        child: Transform.translate(offset: Offset(0, (1 - value) * 8), child: child),
+      ),
+      child: Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -91,20 +113,50 @@ class MessageContainerWidget extends StatelessWidget {
                 ),
               ),
               SizedBox(height: low * 0.62),
-              Text(
-                _formatDate(date),
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: isMe
-                      ? colorScheme.onPrimary.withValues(alpha: 0.78)
-                      : colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    _formatDate(date),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: isMe
+                          ? colorScheme.onPrimary.withValues(alpha: 0.78)
+                          : colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  if (isMe) ...[
+                    SizedBox(width: low * 0.5),
+                    _statusIcon(colorScheme),
+                  ],
+                ],
               ),
+              if (isFailed)
+                TextButton.icon(
+                  onPressed: onRetry,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colorScheme.onPrimary,
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
+                  ),
+                  icon: const Icon(Icons.refresh_rounded, size: 16),
+                  label: const Text('Gönderilemedi · Tekrar dene'),
+                ),
             ],
           ),
         ),
       ),
+      ),
     );
+  }
+
+  Widget _statusIcon(ColorScheme colorScheme) {
+    final color = colorScheme.onPrimary.withValues(alpha: 0.85);
+    if (isFailed) return Icon(Icons.error_outline_rounded, size: 15, color: colorScheme.errorContainer);
+    if (isPending) {
+      return SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: color));
+    }
+    return Icon(isRead ? Icons.done_all_rounded : Icons.done_rounded, size: 15, color: isRead ? Colors.lightBlueAccent : color);
   }
 
   String _formatDate(String dateStr) {

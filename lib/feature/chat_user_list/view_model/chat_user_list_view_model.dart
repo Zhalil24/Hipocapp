@@ -158,22 +158,17 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
   }
 
   Future<void> connect() async {
-    if (!isConnected) {
-      await _hubConnection.start();
-    }
+    await ProductStateItems.signalRService.startConnection();
     if (!_eventsRegistered) {
       _setupSignalREvents();
       _eventsRegistered = true;
     }
   }
 
+  /// Stops listening; the connection itself stays open app-wide (closed on logout).
   Future<void> disconnect() async {
     try {
       _removeSignalREvents();
-      if (!isConnected) {
-        return;
-      }
-      await _hubConnection.stop();
     } catch (error, stackTrace) {
       debugPrint('[CHAT_LIST][SIGNALR][DISCONNECT] $error');
       debugPrint('[CHAT_LIST][SIGNALR][STACK] $stackTrace');

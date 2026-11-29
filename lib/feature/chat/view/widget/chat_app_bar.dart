@@ -15,6 +15,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.isOnline,
     this.showOnlineStatus = true,
     this.onProfileTap,
+    this.actions,
   });
 
   final String? userName;
@@ -22,6 +23,9 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool? isOnline;
   final bool showOnlineStatus;
   final VoidCallback? onProfileTap;
+
+  /// E.g. the block / report menu of a private chat.
+  final List<Widget>? actions;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -52,6 +56,7 @@ class ChatAppBar extends StatelessWidget implements PreferredSizeWidget {
             icon: const Icon(Icons.arrow_back_rounded),
           ),
           titleSpacing: 0,
+          actions: actions,
           title: Material(
             color: Colors.transparent,
             child: InkWell(

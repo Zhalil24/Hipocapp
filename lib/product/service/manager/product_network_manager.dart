@@ -15,14 +15,30 @@ final class ProductNetworkManager extends NetworkManager<EmptyModel> {
         ) {
     interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) async {
-        final cachedUser = await ProductStateItems
-            .productCache.userCacheOperation
-            .get('user_token');
-        final token = cachedUser?.token ?? '';
+        // Refreshed first when it is about to expire.
+        final token = await ProductStateItems.sessionManager.freshAccessToken();
         if (token.isNotEmpty) {
           options.headers['Authorization'] = 'Bearer $token';
         }
         handler.next(options);
+      },
+      onError: (error, handler) async {
+        final request = error.requestOptions;
+        // A token that expired early or was revoked: try once more with a new one.
+        if (error.response?.statusCode == HttpStatus.unauthorized && request.extra['retried'] != true) {
+          final session = ProductStateItems.sessionManager;
+          if (await session.refresh()) {
+            request.extra['retried'] = true;
+            final token = (await session.current())?.token ?? '';
+            request.headers['Authorization'] = 'Bearer $token';
+            try {
+              return handler.resolve(await Dio(BaseOptions(baseUrl: request.baseUrl)).fetch<dynamic>(request));
+            } on DioException catch (retryError) {
+              return handler.next(retryError);
+            }
+          }
+        }
+        handler.next(error);
       },
     ));
   }

@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:hipocapp/product/cache/model/onboarding_cache_model.dart';
 import 'package:hipocapp/product/cache/model/theme_cache_model.dart';
 import 'package:hipocapp/product/cache/model/user_cache_model.dart';
+import 'package:hipocapp/product/service/push/push_permission.dart';
 import 'package:hipocapp/product/state/base/base_cuibt.dart';
+import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:hipocapp/product/state/view_model/prodcut_state.dart';
 
 final class ProductViewModel extends BaseCubit<ProdcutState> {
@@ -83,6 +85,9 @@ final class ProductViewModel extends BaseCubit<ProdcutState> {
   Future<int> onLoginSuccess() async {
     emit(state.copyWith(isLogin: true));
     final userId = await _getUserId();
+    await ProductStateItems.signalRService.startConnection();
+    await PushPermission.instance.registerDevice();
+    await ProductStateItems.sessionManager.loadPermissions();
     return userId;
   }
 
@@ -94,7 +99,10 @@ final class ProductViewModel extends BaseCubit<ProdcutState> {
   /// Returns a Future<void> that resolves when the logout operation is complete.
   Future<void> onLogout() async {
     emit(state.copyWith(isLogin: false, currentUserId: 0, userName: ''));
-    await userCache.remove('user_token');
+    // Ends the session on the server too (refresh token revoked) and closes the live connection.
+    await PushPermission.instance.unregisterDevice();
+    await ProductStateItems.signalRService.stop();
+    await ProductStateItems.sessionManager.logout();
   }
 
   /// Hides the onboarding screen by setting [showOnboarding] to false in the

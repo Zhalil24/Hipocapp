@@ -1,12 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gen/gen.dart';
+import 'package:hipocapp/feature/account_settings/account_settings_view.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/init/product_localization.dart';
+import 'package:hipocapp/product/navigation/app_router.dart';
 import 'package:hipocapp/product/state/view_model/prodcut_state.dart';
 import 'package:hipocapp/product/state/view_model/product_view_model.dart';
 import 'package:hipocapp/product/utility/enums/locales.dart';
@@ -512,6 +515,27 @@ class _ProfileQuickActions extends StatelessWidget {
             ],
           ),
           SizedBox(height: normal * 0.58),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AccountSettingsView(
+                    onLoggedOut: () async {
+                      if (context.mounted) await context.router.replaceAll([const HomeRoute()]);
+                    },
+                  ),
+                ),
+              ),
+              icon: const Icon(Icons.settings_rounded),
+              label: const Text('Hesap ayarları'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size.fromHeight(context.sized.height * 0.049),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(normal)),
+              ),
+            ),
+          ),
+          SizedBox(height: normal * 0.4),
           SizedBox(
             width: double.infinity,
             child: FilledButton.tonalIcon(

@@ -52,6 +52,12 @@ mixin ChatViewMixin on BaseState<ChatView> {
       return;
     }
 
+    // The message shows at once (optimistic), so the box is free for the next one.
+    controller.clear();
+    if (mounted) {
+      inputFocusNode.requestFocus();
+      scrollToLatest();
+    }
     if (widget.groupId == null) {
       await chatViewModel.sendPrivateMessage(
         toUserId: widget.toUserId ?? 0,
@@ -62,11 +68,6 @@ mixin ChatViewMixin on BaseState<ChatView> {
         groupId: widget.groupId ?? 0,
         message: plainText,
       );
-    }
-    controller.clear();
-    if (mounted) {
-      inputFocusNode.requestFocus();
-      scrollToLatest();
     }
   }
 
