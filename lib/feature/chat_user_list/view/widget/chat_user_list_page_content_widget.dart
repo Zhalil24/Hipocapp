@@ -4,6 +4,7 @@ import 'package:gen/gen.dart';
 import 'package:hipocapp/feature/chat_user_list/view/widget/chat_list_tile_widget.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/feature/chat_user_list/view_model/state/chat_user_list_view_state.dart';
+import 'package:hipocapp/product/service/chat/chat_inbox.dart';
 import 'package:hipocapp/product/utility/date/chat_time.dart';
 import 'package:hipocapp/product/utility/enums/chat_tab_type.dart';
 import 'package:hipocapp/product/widget/custom_loader/custom_loader_widget.dart';
@@ -16,17 +17,15 @@ class ChatUserListPageContentWidget extends StatelessWidget {
     required this.state,
     required this.onTabChanged,
     required this.onUserSelected,
-    required this.onRecentChatSelected,
     required this.onGroupSelected,
-    required this.unreadCountForUser,
+    required this.unread,
   });
 
   final ChatUserListViewState state;
   final ValueChanged<ChatTabType> onTabChanged;
   final Future<void> Function(ProfileModel profile) onUserSelected;
-  final Future<void> Function(ProfileModel profile) onRecentChatSelected;
   final Future<void> Function(GroupModel group) onGroupSelected;
-  final int Function(int userId) unreadCountForUser;
+  final UnreadCounts unread;
 
   @override
   Widget build(BuildContext context) {
@@ -122,8 +121,8 @@ class ChatUserListPageContentWidget extends StatelessWidget {
               time: time == null ? null : ChatTime.short(time),
               photoURL: profile.photoURL,
               isOnline: profile.isOnline ?? false,
-              unreadCount: unreadCountForUser(profile.id ?? 0),
-              onTap: () => onRecentChatSelected(profile),
+              unreadCount: unread.users[profile.id] ?? 0,
+              onTap: () => onUserSelected(profile),
             );
           },
         );
@@ -147,6 +146,7 @@ class ChatUserListPageContentWidget extends StatelessWidget {
                   ? LocaleKeys.general_count_person.tr(namedArgs: {'count': '$memberCount'})
                   : null,
               icon: Icons.groups_rounded,
+              unreadCount: unread.groups[group.id] ?? 0,
               onTap: () => onGroupSelected(group),
             );
           },

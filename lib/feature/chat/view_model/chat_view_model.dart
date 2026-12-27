@@ -9,9 +9,11 @@ import 'package:hipocapp/feature/chat/view_model/state/chat_view_state.dart';
 import 'package:hipocapp/product/cache/model/user_cache_model.dart';
 import 'package:hipocapp/product/hub/signalr_service.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
+import 'package:hipocapp/product/service/chat/chat_inbox.dart';
 import 'package:hipocapp/product/service/interface/message_operation.dart';
 import 'package:hipocapp/product/state/base/base_cuibt.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
+import 'package:hipocapp/product/utility/chat/message_pages.dart';
 import 'package:hipocapp/product/utility/constans/hub_constants/hub_methods.dart';
 import 'package:hipocapp/product/utility/date/chat_time.dart';
 import 'package:signalr_netcore/hub_connection.dart';
@@ -45,6 +47,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
   late final SharedCacheOperation<UserCacheModel> _userCacheOperation;
   late final HubConnection _hubConnection;
   bool _isListening = false;
+  bool _isLoadingOlder = false;
   int? _activeGroupId;
   int _peerUserId = 0;
   DateTime _lastTypingSent = DateTime.fromMillisecondsSinceEpoch(0);
@@ -76,8 +79,11 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     _setLoading(true);
     try {
       await _getUserId();
+      // Left again already.
+      if (isClosed) return;
       _activeGroupId = groupId;
       _peerUserId = toUserId ?? this.toUserId;
+      ProductStateItems.chatInbox.openChat(userId: _peerUserId, groupId: groupId);
       startListeningMessages();
       try {
         await _signalR.startConnection();
@@ -92,14 +98,72 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     }
   }
 
-  /// Loads the open conversation again, keeping messages that are still being sent.
+  /// Loads the end of the conversation, at the start and after a reconnect.
   Future<void> _reload() async {
+    await _loadPage();
+    _markRead();
+  }
+
+  /// The user tapped "try again" after the messages could not be loaded.
+  Future<void> retryLoad() async {
+    _setLoading(true);
+    await _reload();
+    _setLoading(false);
+  }
+
+  /// Loads the messages before the first one on screen.
+  Future<void> loadOlder() async {
+    if (_isLoadingOlder || !state.hasOlder) return;
+    _isLoadingOlder = true;
+    try {
+      await _loadPage(isNewest: false);
+    } finally {
+      _isLoadingOlder = false;
+    }
+  }
+
+  Future<void> _loadPage({bool isNewest = true}) async {
     final groupId = _activeGroupId;
     if (groupId != null) {
-      await getGroupMessage(groupId);
+      final beforeId = isNewest ? null : state.groupMessageList?.map((m) => m.id).nonNulls.firstOrNull;
+      final page = await _messageOperation.getGroupMessages(groupId, beforeId: beforeId);
+      if (page == null) return emit(state.copyWith(isLoadFailed: true));
+      final merged = mergeMessages(
+        current: state.groupMessageList ?? const <GroupMessageModel>[],
+        page: page,
+        idOf: (m) => m.id,
+        clientIdOf: (m) => m.clientMessageId,
+        pageSize: MessageOperation.pageSize,
+        isNewest: isNewest,
+      );
+      emit(state.copyWith(groupMessageList: merged, hasOlder: _hasOlder(page.length, isNewest, page.firstOrNull?.id, merged.firstOrNull?.id), isLoadFailed: false));
+    } else if (_peerUserId != 0) {
+      final beforeId = isNewest ? null : state.messageList?.map((m) => m.id).nonNulls.firstOrNull;
+      final page = await _messageOperation.getConversation(_peerUserId, beforeId: beforeId);
+      if (page == null) return emit(state.copyWith(isLoadFailed: true));
+      final merged = mergeMessages(
+        current: state.messageList ?? const <MessageListModel>[],
+        page: page,
+        idOf: (m) => m.id,
+        clientIdOf: (m) => m.clientMessageId,
+        pageSize: MessageOperation.pageSize,
+        isNewest: isNewest,
+      );
+      emit(state.copyWith(messageList: merged, hasOlder: _hasOlder(page.length, isNewest, page.firstOrNull?.id, merged.firstOrNull?.id), isLoadFailed: false));
+    }
+  }
+
+  /// A full page means there may be more before it, unless older messages are on screen already.
+  bool _hasOlder(int pageLength, bool isNewest, int? firstOfPage, int? firstOnScreen) =>
+      isNewest && firstOfPage != firstOnScreen ? state.hasOlder : pageLength >= MessageOperation.pageSize;
+
+  /// Tells the server that the open conversation was read; not while the app is in the background.
+  void _markRead() {
+    if (!ChatInbox.isAppVisible) return;
+    final groupId = _activeGroupId;
+    if (groupId != null) {
       _signalR.signal(HubMethods.markGroupRead, [groupId]);
     } else if (_peerUserId != 0) {
-      await getMessageList(_peerUserId);
       _signalR.signal(HubMethods.markRead, [_peerUserId]);
     }
   }
@@ -110,15 +174,6 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     final userName = cachedUser.userName;
     emit(state.copyWith(currentUserId: userId, userName: userName));
     return userId;
-  }
-
-  Future<void> getMessageList(int toUserId) async {
-    final fromUserId = await _getUserId();
-    final response = await _messageOperation.getMessageList(fromUserId, toUserId);
-    final unsent = (state.messageList ?? []).where(
-      (m) => (m.isPending || m.isFailed) && !response.any((l) => l.clientMessageId != null && l.clientMessageId == m.clientMessageId),
-    );
-    emit(state.copyWith(messageList: [...response, ...unsent]));
   }
 
   Future<void> sendPrivateMessage({
@@ -154,7 +209,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     try {
       final saved = await _signalR.invoke(HubMethods.sendPrivate, [toUserId, messageText, clientMessageId]);
       if (saved is Map<String, dynamic>) {
-        _upsertPrivate(MessageListModel.fromCamelCase(saved).copyWith(clientMessageId: clientMessageId, isPending: false, isFailed: false));
+        _upsertPrivate(MessageListModel.fromJson(saved).copyWith(clientMessageId: clientMessageId, isPending: false, isFailed: false));
       }
     } on Object catch (error) {
       _markPrivateFailed(clientMessageId);
@@ -217,7 +272,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     _handlers[HubMethods.receivePrivateMessage] = (List<Object?>? args) {
       final data = _first(args);
       if (data is! Map<String, dynamic>) return;
-      final message = MessageListModel.fromCamelCase(data);
+      final message = MessageListModel.fromJson(data);
       final me = state.currentUserId;
       final fromPeer = message.fromUserId == _peerUserId && message.toUserId == me;
       final fromMyOtherDevice = message.fromUserId == me && message.toUserId == _peerUserId;
@@ -226,7 +281,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
       if (fromPeer) {
         emit(state.copyWith(typingUntil: null));
         // The conversation is open, so the message is read now (read receipt for the sender).
-        _signalR.signal(HubMethods.markRead, [_peerUserId]);
+        _markRead();
       }
     };
 
@@ -234,7 +289,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
       final data = _first(args);
       if (data is! Map<String, dynamic> || data['groupId'] != _activeGroupId) return;
       _upsertGroup(GroupMessageModel.fromJson(data));
-      _signalR.signal(HubMethods.markGroupRead, [_activeGroupId!]);
+      _markRead();
     };
 
     _handlers[HubMethods.messagesRead] = (List<Object?>? args) {
@@ -265,15 +320,6 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     _handlers[HubMethods.groupDeleted] = closeGroup;
 
     _handlers.forEach(_hubConnection.on);
-  }
-
-  Future<void> getGroupMessage(int groupId) async {
-    await _getUserId();
-    final loaded = await _messageOperation.getGroupMessage(groupId) ?? <GroupMessageModel>[];
-    final unsent = (state.groupMessageList ?? []).where(
-      (m) => (m.isPending || m.isFailed) && !loaded.any((l) => l.clientMessageId != null && l.clientMessageId == m.clientMessageId),
-    );
-    emit(state.copyWith(groupMessageList: [...loaded, ...unsent]));
   }
 
   Future<void> sendMessageGroup({
@@ -337,12 +383,13 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     int? groupId,
   }) async {
     try {
+      ProductStateItems.chatInbox.closeChat(userId: _peerUserId, groupId: _activeGroupId);
       _typingTimer?.cancel();
-      await _reconnectSubscription?.cancel();
-      _reconnectSubscription = null;
       _handlers.forEach((method, handler) => _hubConnection.off(method, method: handler));
       _handlers.clear();
       _isListening = false;
+      await _reconnectSubscription?.cancel();
+      _reconnectSubscription = null;
     } on Object catch (error, stackTrace) {
       debugPrint('[CHAT][SIGNALR][DISPOSE] $error');
       debugPrint('[CHAT][SIGNALR][STACK] $stackTrace');

@@ -127,17 +127,6 @@ final class SignalRService {
     _reconnected.add(null);
   }
 
-  Future<void> joinGroup(int groupId) async {
-    await startConnection();
-    await _hubConnection.invoke(HubMethods.joinGroup, args: [groupId]);
-  }
-
-  Future<void> leaveGroup(int groupId) async {
-    if (isConnected) {
-      await _hubConnection.invoke(HubMethods.leaveGroup, args: [groupId]);
-    }
-  }
-
   void on(String methodName, void Function(List<Object?>? args) callback) {
     _hubConnection.on(methodName, callback);
   }

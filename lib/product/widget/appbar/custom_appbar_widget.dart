@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
+import 'package:hipocapp/product/service/chat/chat_inbox.dart';
 import 'package:hipocapp/product/state/base/base_state.dart';
+import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:hipocapp/product/state/view_model/prodcut_state.dart';
 import 'package:hipocapp/product/state/view_model/product_view_model.dart';
 
@@ -71,7 +73,17 @@ class _CustomAppBarState extends BaseState<CustomAppBar> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   IconButton(
-                    icon: const Icon(Icons.chat),
+                    icon: ValueListenableBuilder<UnreadCounts>(
+                      valueListenable: ProductStateItems.chatInbox.unread,
+                      builder: (context, unread, child) => Badge.count(
+                        count: unread.total,
+                        isLabelVisible: unread.total > 0,
+                        backgroundColor: colorScheme.primary,
+                        textColor: colorScheme.onPrimary,
+                        child: child,
+                      ),
+                      child: const Icon(Icons.chat),
+                    ),
                     onPressed: () =>
                         context.router.navigate(ChatUserListRoute()),
                     color: colorScheme.onSurface,

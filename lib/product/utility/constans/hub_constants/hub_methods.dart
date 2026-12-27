@@ -12,8 +12,6 @@ class HubMethods {
   /// Like [sendGroupMessage], with a client message id.
   static const String sendGroup = 'SendGroup';
   static const String receiveGroupMessage = 'ReceiveGroupMessage';
-  static const String joinGroup = 'JoinGroup';
-  static const String leaveGroup = 'LeaveGroup';
   static const String markRead = 'MarkRead';
   static const String markGroupRead = 'MarkGroupRead';
   static const String typing = 'Typing';

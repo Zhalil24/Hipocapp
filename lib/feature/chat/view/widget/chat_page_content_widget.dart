@@ -17,6 +17,8 @@ class ChatPageContentWidget extends StatelessWidget {
     this.onTyping,
     this.onRetryPrivate,
     this.onRetryGroup,
+    this.onLoadOlder,
+    this.onRetryLoad,
   });
 
   final ChatViewState state;
@@ -28,6 +30,8 @@ class ChatPageContentWidget extends StatelessWidget {
   final VoidCallback? onTyping;
   final ValueChanged<MessageListModel>? onRetryPrivate;
   final ValueChanged<GroupMessageModel>? onRetryGroup;
+  final VoidCallback? onLoadOlder;
+  final VoidCallback? onRetryLoad;
 
   @override
   Widget build(BuildContext context) {
@@ -37,6 +41,7 @@ class ChatPageContentWidget extends StatelessWidget {
         Expanded(
           child: ChatMessageListWidget(
             isLoading: state.isLoading,
+            isLoadFailed: state.isLoadFailed,
             isGroupConversation: isGroupConversation,
             currentUserId: state.currentUserId,
             messageList: state.messageList ?? <MessageListModel>[],
@@ -45,6 +50,8 @@ class ChatPageContentWidget extends StatelessWidget {
             isPeerTyping: state.isPeerTyping,
             onRetryPrivate: onRetryPrivate,
             onRetryGroup: onRetryGroup,
+            onLoadOlder: onLoadOlder,
+            onRetryLoad: onRetryLoad,
           ),
         ),
         ChatComposerWidget(

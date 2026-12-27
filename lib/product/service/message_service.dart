@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:gen/gen.dart';
 import 'package:hipocapp/product/service/interface/message_operation.dart';
 import 'package:hipocapp/product/service/manager/product_service_path.dart';
@@ -22,31 +20,18 @@ final class MessageService extends MessageOperation {
   }
 
   @override
-  Future<List<MessageListModel>> getMessageList(int fromUserId, int toUserId) async {
-    final url = '${ProductServicePath.getMessageList.value}?fromUserId=$fromUserId&toUserId=$toUserId';
-
-    final response = await _networkManager.sendPrimitive<String>(url);
-
-    if (response != null) {
-      final decodedJson = jsonDecode(response);
-      final dataList = decodedJson['Data'] as List;
-      return dataList.map((e) => MessageListModel.fromJson(e as Map<String, dynamic>)).toList();
-    }
-
-    return [];
-  }
-
-  @override
-  Future<UnReadMessageResponseModel?> getUnReadMessagCount(int userId) async {
-    final response = await _networkManager.send<UnReadMessageResponseModel, UnReadMessageResponseModel>(
-      ProductServicePath.unReadMessageCount.value,
-      parseModel: UnReadMessageResponseModel(),
+  Future<List<MessageListModel>?> getConversation(int otherUserId, {int? beforeId}) async {
+    final response = await _networkManager.send<MessageListResponseModel, MessageListResponseModel>(
+      ProductServicePath.conversation.value,
+      parseModel: MessageListResponseModel(),
       method: RequestType.GET,
       queryParameters: {
-        'userId': userId,
+        'otherUserId': otherUserId,
+        'take': MessageOperation.pageSize,
+        if (beforeId != null) 'beforeId': beforeId,
       },
     );
-    return response.data;
+    return response.data?.messages;
   }
 
   @override
@@ -63,13 +48,15 @@ final class MessageService extends MessageOperation {
   }
 
   @override
-  Future<List<GroupMessageModel>?> getGroupMessage(int groupId) async {
+  Future<List<GroupMessageModel>?> getGroupMessages(int groupId, {int? beforeId}) async {
     final response = await _networkManager.send<GroupMessageListResponseModel, GroupMessageListResponseModel>(
-      ProductServicePath.getGroupMessages.value,
+      ProductServicePath.groupMessages.value,
       parseModel: GroupMessageListResponseModel(),
       method: RequestType.GET,
       queryParameters: {
         'groupId': groupId,
+        'take': MessageOperation.pageSize,
+        if (beforeId != null) 'beforeId': beforeId,
       },
     );
     return response.data?.groupMessageModel;

@@ -40,6 +40,8 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
   bool _eventsRegistered = false;
   MethodInvocationFunc? _userConnectedHandler;
   MethodInvocationFunc? _userDisconnectedHandler;
+  MethodInvocationFunc? _messageHandler;
+  StreamSubscription<void>? _reconnectSubscription;
 
   bool get isConnected => _hubConnection.state == HubConnectionState.Connected;
 
@@ -78,11 +80,7 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
           await _fetchFollowingUsers();
           break;
         case ChatTabType.pastMessages:
-          final usersFuture = _fetchConversationUsers();
-          await Future.wait([
-            getUnReadMessage(),
-            getLastMessages(usersFuture: usersFuture),
-          ]);
+          await getLastMessages();
           break;
         case ChatTabType.groups:
           await getGroups();
@@ -109,14 +107,12 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
       ),
     );
     late final Future<List<ProfileModel>> followingFuture;
-    late final Future<void> unreadFuture;
     late final Future<void> groupsFuture;
     late final Future<List<ProfileModel>> conversationUsersFuture;
     late final Future<void> lastMessagesFuture;
     try {
       await connect();
       followingFuture = _fetchFollowingUsers();
-      unreadFuture = getUnReadMessage();
       groupsFuture = getGroups();
       conversationUsersFuture = _fetchConversationUsers();
       lastMessagesFuture = getLastMessages(
@@ -128,10 +124,7 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
           await followingFuture;
           break;
         case ChatTabType.pastMessages:
-          await Future.wait([
-            lastMessagesFuture,
-            unreadFuture,
-          ]);
+          await lastMessagesFuture;
           break;
         case ChatTabType.groups:
           await groupsFuture;
@@ -144,7 +137,6 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
     unawaited(
       Future.wait([
         followingFuture,
-        unreadFuture,
         groupsFuture,
         conversationUsersFuture,
         lastMessagesFuture,
@@ -173,10 +165,6 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
       debugPrint('[CHAT_LIST][SIGNALR][DISCONNECT] $error');
       debugPrint('[CHAT_LIST][SIGNALR][STACK] $stackTrace');
     }
-  }
-
-  Future<void> joinGroup(int groupId) async {
-    await ProductStateItems.signalRService.joinGroup(groupId);
   }
 
   Future<List<ProfileModel>> _fetchFollowingUsers() async {
@@ -382,12 +370,17 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
     }
   }
 
+  /// Loads the last messages again; only people who are not in the list yet are looked up.
+  Future<void> refreshLastMessages() => getLastMessages(seedProfiles: state.lastMessageUsers);
+
   Future<void> getLastMessages({
     List<ProfileModel>? seedProfiles,
     Future<List<ProfileModel>>? usersFuture,
   }) async {
     final userId = await _getUserId();
     final messages = await _messageOperation.getLastMessageFromUserId(userId);
+    // Offline: keep what is on screen.
+    if (messages == null && state.lastMessageUsers != null) return;
     final users = seedProfiles ??
         (usersFuture != null
             ? await usersFuture
@@ -462,28 +455,24 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
     }
   }
 
-  Future<void> getUnReadMessage() async {
-    final response =
-        await _messageOperation.getUnReadMessagCount(await _getUserId());
+  /// A message was sent or received: its conversation moves to the top with the new text.
+  Future<void> _onMessage(MessageModel message) async {
+    final me = await _getUserId();
+    final otherUserId = message.fromUserId == me ? message.toUserId : message.fromUserId;
+    final users = state.lastMessageUsers ?? const <ProfileModel>[];
+    final user = users.where((user) => user.id == otherUserId).firstOrNull;
+    if (user == null) {
+      // The first message with this person.
+      await refreshLastMessages();
+      return;
+    }
+    final messages = state.messageModel ?? const <MessageModel>[];
     emit(
       state.copyWith(
-        unreadCount: response?.unreadCounts ?? <UnReadMessageModel>[],
+        lastMessageUsers: [user, ...users.where((user) => user.id != otherUserId)],
+        messageModel: [message, ...messages.where((m) => m.fromUserId != otherUserId && m.toUserId != otherUserId)],
       ),
     );
-  }
-
-  int getUnReadMessageCount(int otherUserId) {
-    final match = state.unreadCount?.firstWhere(
-      (item) => item.fromUserId == otherUserId,
-      orElse: () => UnReadMessageModel(count: 0, fromUserId: otherUserId),
-    );
-    return match?.count ?? 0;
-  }
-
-  void clearUnreadMessageCountForUser(int userId) {
-    final updatedList =
-        state.unreadCount?.where((item) => item.fromUserId != userId).toList();
-    emit(state.copyWith(unreadCount: updatedList));
   }
 
   void _markUserOnline(int userId) {
@@ -534,6 +523,14 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
       }
     };
 
+    _messageHandler ??= (args) {
+      final message = args?.firstOrNull;
+      if (message is Map<String, dynamic>) unawaited(_onMessage(MessageModel.fromJson(message)));
+    };
+    // Messages may have been missed while the connection was down.
+    _reconnectSubscription ??= ProductStateItems.signalRService.reconnected.listen((_) => unawaited(refreshLastMessages()));
+
+    _hubConnection.on(HubMethods.receivePrivateMessage, _messageHandler!);
     _hubConnection.on(
       HubMethods.userConnected,
       _userConnectedHandler!,
@@ -549,6 +546,11 @@ final class ChatUserListViewModel extends BaseCubit<ChatUserListViewState> {
       return;
     }
 
+    unawaited(_reconnectSubscription?.cancel());
+    _reconnectSubscription = null;
+    if (_messageHandler != null) {
+      _hubConnection.off(HubMethods.receivePrivateMessage, method: _messageHandler);
+    }
     if (_userConnectedHandler != null) {
       _hubConnection.off(
         HubMethods.userConnected,

@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hipocapp/product/cache/product_cache.dart';
 import 'package:hipocapp/product/hub/signalr_service.dart';
+import 'package:hipocapp/product/service/chat/chat_inbox.dart';
 import 'package:hipocapp/product/service/manager/product_network_manager.dart';
 import 'package:hipocapp/product/service/session/session_manager.dart';
 import 'package:hipocapp/product/state/view_model/product_view_model.dart';
@@ -20,6 +21,14 @@ final class ProductStateContainer {
       )
       ..registerSingleton<ProductNetworkManager>(ProductNetworkManager.base())
       ..registerLazySingleton<SignalRService>(SignalRService.new)
+      // Not lazy: it has to listen before the connection starts.
+      ..registerSingleton<ChatInbox>(
+        ChatInbox(
+          networkManager: _getIt<ProductNetworkManager>(),
+          signalRService: _getIt<SignalRService>(),
+          sessionManager: _getIt<SessionManager>(),
+        ),
+      )
       ..registerLazySingleton<ProductViewModel>(
         () => ProductViewModel(
           themeCache: _getIt<ProductCache>().themeCacheOperation,

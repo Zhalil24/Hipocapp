@@ -12,7 +12,9 @@ import 'package:hipocapp/feature/chat_user_list/view_model/chat_user_list_view_m
 import 'package:hipocapp/feature/chat_user_list/view_model/state/chat_user_list_view_state.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
+import 'package:hipocapp/product/service/chat/chat_inbox.dart';
 import 'package:hipocapp/product/state/base/base_state.dart';
+import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:hipocapp/product/utility/enums/chat_tab_type.dart';
 import 'package:hipocapp/product/widget/appbar/custom_appbar_widget.dart';
 
@@ -50,14 +52,15 @@ class _ChatUserListViewState extends BaseState<ChatUserListView>
             ),
             body: BlocBuilder<ChatUserListViewModel, ChatUserListViewState>(
               builder: (context, state) {
-                return ChatUserListPageContentWidget(
-                  state: state,
-                  onTabChanged: _handleTabChanged,
-                  onUserSelected: _openDirectChat,
-                  onRecentChatSelected: _openRecentChat,
-                  onGroupSelected: _openGroupChat,
-                  unreadCountForUser:
-                      chatUserListViewModel.getUnReadMessageCount,
+                return ValueListenableBuilder<UnreadCounts>(
+                  valueListenable: ProductStateItems.chatInbox.unread,
+                  builder: (context, unread, _) => ChatUserListPageContentWidget(
+                    state: state,
+                    unread: unread,
+                    onTabChanged: _handleTabChanged,
+                    onUserSelected: _openChat,
+                    onGroupSelected: _openGroupChat,
+                  ),
                 );
               },
             ),
@@ -71,32 +74,13 @@ class _ChatUserListViewState extends BaseState<ChatUserListView>
     unawaited(chatUserListViewModel.changeTabAndLoad(tab));
   }
 
-  Future<void> _openDirectChat(ProfileModel profile) async {
+  Future<void> _openChat(ProfileModel profile) async {
     final targetUserId = profile.id;
     if (targetUserId == null || targetUserId <= 0) {
       return;
     }
 
-    final router = context.router;
-    await router.push(
-      ChatRoute(
-        isOnline: profile.isOnline ?? false,
-        toUserId: targetUserId,
-        toUserName: profile.username ?? '',
-        photoURL: profile.photoURL,
-        manageSignalRLifecycle: false,
-      ),
-    );
-  }
-
-  Future<void> _openRecentChat(ProfileModel profile) async {
-    final targetUserId = profile.id;
-    if (targetUserId == null || targetUserId <= 0) {
-      return;
-    }
-
-    final router = context.router;
-    await router.push(
+    await context.router.push(
       ChatRoute(
         isOnline: profile.isOnline ?? false,
         toUserId: targetUserId,
@@ -106,15 +90,12 @@ class _ChatUserListViewState extends BaseState<ChatUserListView>
       ),
     );
     if (!mounted) return;
-    chatUserListViewModel.clearUnreadMessageCountForUser(targetUserId);
-    // The last message may have changed while the chat was open.
-    unawaited(chatUserListViewModel.getLastMessages(seedProfiles: chatUserListViewModel.state.lastMessageUsers));
+    // Messages sent from this phone do not come back as an event.
+    unawaited(chatUserListViewModel.refreshLastMessages());
   }
 
   Future<void> _openGroupChat(GroupModel group) async {
-    final router = context.router;
-    await chatUserListViewModel.joinGroup(group.id ?? 0);
-    await router.push(
+    await context.router.push(
       ChatRoute(
         groupId: group.id,
         groupName: group.groupName,

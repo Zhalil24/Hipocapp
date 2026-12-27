@@ -11,6 +11,8 @@ final class ChatViewState extends Equatable {
     this.userName,
     this.typingUntil,
     this.isGroupClosed = false,
+    this.hasOlder = false,
+    this.isLoadFailed = false,
   });
 
   static const Object _sentinel = Object();
@@ -28,7 +30,20 @@ final class ChatViewState extends Equatable {
   /// The user was removed from the open group or it was deleted.
   final bool isGroupClosed;
 
+  /// There are messages before the first one on screen.
+  final bool hasOlder;
+
+  /// The messages could not be loaded; an empty list then does not mean "no messages".
+  final bool isLoadFailed;
+
   bool get isPeerTyping => typingUntil != null && typingUntil!.isAfter(DateTime.now());
+
+  /// Changes when a message is added at the end.
+  Object? get lastMessageKey {
+    final message = messageList?.lastOrNull;
+    final groupMessage = groupMessageList?.lastOrNull;
+    return message?.clientMessageId ?? message?.id ?? groupMessage?.clientMessageId ?? groupMessage?.id;
+  }
 
   @override
   List<Object?> get props => [
@@ -40,6 +55,8 @@ final class ChatViewState extends Equatable {
         userName,
         typingUntil,
         isGroupClosed,
+        hasOlder,
+        isLoadFailed,
       ];
 
   ChatViewState copyWith({
@@ -51,6 +68,8 @@ final class ChatViewState extends Equatable {
     String? userName,
     Object? typingUntil = _sentinel,
     bool? isGroupClosed,
+    bool? hasOlder,
+    bool? isLoadFailed,
   }) {
     return ChatViewState(
       isLoading: isLoading ?? this.isLoading,
@@ -63,6 +82,8 @@ final class ChatViewState extends Equatable {
       userName: userName ?? this.userName,
       typingUntil: identical(typingUntil, _sentinel) ? this.typingUntil : typingUntil as DateTime?,
       isGroupClosed: isGroupClosed ?? this.isGroupClosed,
+      hasOlder: hasOlder ?? this.hasOlder,
+      isLoadFailed: isLoadFailed ?? this.isLoadFailed,
     );
   }
 }

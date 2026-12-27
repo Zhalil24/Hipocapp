@@ -71,6 +71,9 @@ mixin ChatViewMixin on BaseState<ChatView> {
     }
   }
 
+  /// The user scrolled up; a new message must not pull the list down.
+  bool get isReadingOlder => scrollController.hasClients && scrollController.offset > 400;
+
   void scrollToLatest({
     bool animated = true,
   }) {

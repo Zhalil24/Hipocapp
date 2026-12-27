@@ -12,7 +12,6 @@ final class ChatUserListViewState extends Equatable {
     this.lastMessageUsers,
     this.groups,
     this.filteredProfiles,
-    this.unreadCount,
     this.searchQuery = '',
   });
 
@@ -25,7 +24,6 @@ final class ChatUserListViewState extends Equatable {
   final List<ProfileModel>? filteredProfiles;
   final ChatTabType activeTab;
   final List<ProfileModel>? lastMessageUsers;
-  final List<UnReadMessageModel>? unreadCount;
   final List<GroupModel>? groups;
   final String searchQuery;
 
@@ -38,7 +36,6 @@ final class ChatUserListViewState extends Equatable {
         messageModel,
         lastMessageUsers,
         filteredProfiles,
-        unreadCount,
         groups,
         searchQuery,
       ];
@@ -50,7 +47,6 @@ final class ChatUserListViewState extends Equatable {
     Object? serviceResponseMessage = _sentinel,
     ChatTabType? activeTab,
     List<ProfileModel>? lastMessageUsers,
-    List<UnReadMessageModel>? unreadCount,
     List<ProfileModel>? filteredProfiles,
     List<GroupModel>? groups,
     String? searchQuery,
@@ -63,7 +59,6 @@ final class ChatUserListViewState extends Equatable {
       profileModel: profileModel ?? this.profileModel,
       activeTab: activeTab ?? this.activeTab,
       messageModel: messageModel ?? this.messageModel,
-      unreadCount: unreadCount ?? this.unreadCount,
       lastMessageUsers: lastMessageUsers ?? this.lastMessageUsers,
       filteredProfiles: filteredProfiles ?? this.filteredProfiles,
       groups: groups ?? this.groups,

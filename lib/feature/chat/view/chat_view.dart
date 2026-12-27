@@ -43,15 +43,11 @@ class _ChatViewState extends BaseState<ChatView> with ChatViewMixin {
     return BlocProvider(
       create: (context) => chatViewModel,
       child: BlocListener<ChatViewModel, ChatViewState>(
-        listenWhen: (prev, curr) =>
-            prev.isLoading != curr.isLoading ||
-            (prev.messageList?.length ?? 0) !=
-                (curr.messageList?.length ?? 0) ||
-            (prev.groupMessageList?.length ?? 0) !=
-                (curr.groupMessageList?.length ?? 0),
+        // Only a new message at the end scrolls down, not older ones loaded at the top.
+        listenWhen: (prev, curr) => prev.isLoading != curr.isLoading || prev.lastMessageKey != curr.lastMessageKey,
         listener: (context, state) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!mounted) {
+            if (!mounted || isReadingOlder) {
               return;
             }
             scrollToLatest(animated: !state.isLoading);
@@ -89,6 +85,8 @@ class _ChatViewState extends BaseState<ChatView> with ChatViewMixin {
                 onTyping: chatViewModel.onTyping,
                 onRetryPrivate: chatViewModel.retryPrivateMessage,
                 onRetryGroup: chatViewModel.retryGroupMessage,
+                onLoadOlder: chatViewModel.loadOlder,
+                onRetryLoad: chatViewModel.retryLoad,
               );
             },
           ),

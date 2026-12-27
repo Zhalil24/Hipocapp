@@ -19,9 +19,15 @@ class ChatMessageListWidget extends StatelessWidget {
     required this.groupMessageList,
     required this.scrollController,
     this.isPeerTyping = false,
+    this.isLoadFailed = false,
     this.onRetryPrivate,
     this.onRetryGroup,
+    this.onLoadOlder,
+    this.onRetryLoad,
   });
+
+  /// Older messages start to load this far before the first one is reached.
+  static const double _loadOlderExtent = 600;
 
   final bool isLoading;
   final bool isGroupConversation;
@@ -30,12 +36,26 @@ class ChatMessageListWidget extends StatelessWidget {
   final List<GroupMessageModel> groupMessageList;
   final ScrollController scrollController;
   final bool isPeerTyping;
+  final bool isLoadFailed;
   final ValueChanged<MessageListModel>? onRetryPrivate;
   final ValueChanged<GroupMessageModel>? onRetryGroup;
+  final VoidCallback? onLoadOlder;
+  final VoidCallback? onRetryLoad;
 
   @override
   Widget build(BuildContext context) {
     if (isLoading) return const _ChatSkeleton();
+
+    final isEmpty = isGroupConversation ? groupMessageList.isEmpty : messageList.isEmpty;
+    if (isEmpty && isLoadFailed) {
+      return _ChatEmptyState(
+        icon: Icons.wifi_off_rounded,
+        title: LocaleKeys.home_load_failed_title.tr(),
+        message: LocaleKeys.home_load_failed_message.tr(),
+        actionLabel: LocaleKeys.general_button_retry.tr(),
+        onAction: onRetryLoad,
+      );
+    }
 
     if (isGroupConversation && groupMessageList.isEmpty) {
       return _ChatEmptyState(
@@ -57,7 +77,7 @@ class ChatMessageListWidget extends StatelessWidget {
     // The list is reversed, so index 0 (the typing bubble) sits at the bottom.
     final typingOffset = isPeerTyping ? 1 : 0;
 
-    return ListView.builder(
+    final list = ListView.builder(
       controller: scrollController,
       reverse: true,
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
@@ -74,7 +94,7 @@ class ChatMessageListWidget extends StatelessWidget {
         final startsSender = startsDay || previous?.senderId != item.senderId;
 
         return Column(
-          key: ValueKey('${item.id}-$position'),
+          key: ValueKey(item.id),
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (startsDay) _DaySeparator(label: ChatTime.day(time)) else if (startsSender) const SizedBox(height: 8),
@@ -91,6 +111,14 @@ class ChatMessageListWidget extends StatelessWidget {
           ],
         );
       },
+    );
+
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.extentAfter < _loadOlderExtent) onLoadOlder?.call();
+        return false;
+      },
+      child: list,
     );
   }
 
@@ -194,11 +222,15 @@ class _ChatEmptyState extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.actionLabel,
+    this.onAction,
   });
 
   final IconData icon;
   final String title;
   final String message;
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +241,8 @@ class _ChatEmptyState extends StatelessWidget {
           icon: icon,
           title: title,
           message: message,
+          actionLabel: actionLabel,
+          onAction: onAction,
         ),
       ),
     );
