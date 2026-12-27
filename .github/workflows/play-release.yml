@@ -1,0 +1,136 @@
+name: Play Store release
+
+# Manual: Actions > "Play Store release" > Run workflow.
+# Builds a signed AAB and uploads it to the chosen Play Console track.
+# Moving a release to production stays a decision made in Play Console.
+#
+# Repository secrets (Settings > Secrets and variables > Actions):
+#   ANDROID_KEYSTORE_BASE64    upload-keystore.jks as base64
+#   ANDROID_KEYSTORE_PASSWORD  storePassword from android/key.properties
+#   ANDROID_KEY_ALIAS          keyAlias
+#   ANDROID_KEY_PASSWORD       keyPassword
+#   PLAY_SERVICE_ACCOUNT_JSON  service account key (JSON) with release rights in Play Console
+#   PROD_BASE_URL              API address the release app talks to, e.g. https://example.com/
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: "Play Console track"
+        type: choice
+        options: [internal, alpha, beta, production]
+        default: internal
+      status:
+        description: "completed = available on the track at once, draft = publish by hand in Play Console"
+        type: choice
+        options: [completed, draft]
+        default: completed
+      build_number:
+        description: "versionCode (empty = pubspec build number + run number)"
+        required: false
+        default: ""
+
+concurrency:
+  group: play-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+      PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      PROD_BASE_URL: ${{ secrets.PROD_BASE_URL }}
+    steps:
+      - name: Check secrets
+        run: |
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON PROD_BASE_URL; do
+            [ -z "${!name}" ] && missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Missing secrets:$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create env files
+        run: |
+          mkdir -p module/gen/assets/env
+          echo "BASE_URL=$PROD_BASE_URL" > module/gen/assets/env/.dev.env
+          echo "BASE_URL=$PROD_BASE_URL" > module/gen/assets/env/.prod.env
+
+      - run: flutter pub get
+
+      - name: Generate code
+        run: |
+          (cd module/gen && dart run build_runner build --delete-conflicting-outputs)
+          dart run build_runner build --delete-conflicting-outputs
+          dart run easy_localization:generate -O lib/product/init/language -f keys -o locale_keys.g.dart --source-dir asset/translations
+
+      - name: Test
+        run: flutter test --exclude-tags live
+
+      - name: Version code
+        id: version
+        env:
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          base=$(grep '^version:' pubspec.yaml | sed 's/.*+//')
+          number="$INPUT_BUILD_NUMBER"
+          if [ -z "$number" ]; then
+            number=$((base + GITHUB_RUN_NUMBER))
+          fi
+          if ! [[ "$number" =~ ^[0-9]+$ ]]; then
+            echo "::error::build_number must be a number"
+            exit 1
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+          echo "versionCode: $number" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Signing files
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          {
+            echo "storePassword=$ANDROID_KEYSTORE_PASSWORD"
+            echo "keyPassword=$ANDROID_KEY_PASSWORD"
+            echo "keyAlias=$ANDROID_KEY_ALIAS"
+            echo "storeFile=upload-keystore.jks"
+          } > android/key.properties
+
+      - name: Build AAB
+        run: flutter build appbundle --release --build-number=${{ steps.version.outputs.number }}
+
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/app/upload-keystore.jks android/key.properties
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release-${{ steps.version.outputs.number }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 7
+
+      - name: Upload to Play Console
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.hipocapp.hipocappv1
+          releaseFiles: build/app/outputs/bundle/release/app-release.aab
+          track: ${{ inputs.track }}
+          status: ${{ inputs.status }}
