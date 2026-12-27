@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:kartal/kartal.dart';
 import 'package:logger/logger.dart';
 import 'package:hipocapp/product/init/config/app_environment.dart';
+import 'package:hipocapp/product/service/push/firebase_push.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:hipocapp/product/state/container/product_state_container.dart';
 
@@ -42,6 +43,7 @@ final class ApplicationInitialize {
 
     _prodcutEnvironmentWithContainer();
     await ProductStateItems.productCache.init();
+    await FirebasePush.initialize();
   }
 
   /// Do not change this method

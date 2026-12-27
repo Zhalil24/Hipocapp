@@ -234,14 +234,23 @@
     }
   },
   "introduction": {
-    "page_discover_title": "Discover and Read",
-    "page_discover_body": "Discover titles based on your interests and read other users' experiences and comments.",
-    "page_share_title": "Share Your Thoughts",
-    "page_share_body": "Write your thoughts freely, contribute to other people's ideas, or start a new title.",
-    "page_connect_title": "Chat and Connect",
-    "page_connect_body": "Meet people with shared interests, chat, and become part of the community.\n\nYou need to create an account to use these features.",
+    "page_discover_title": "Discover and read",
+    "page_discover_body": "Find titles that interest you and read what other people think and have been through.",
+    "page_share_title": "Share your thoughts",
+    "page_share_body": "Write under a title or open your own and start the conversation.",
+    "page_connect_title": "Chat",
+    "page_connect_body": "Talk one to one or in groups with people who like the same things.",
+    "page_notify_title": "Don't miss a message",
+    "page_notify_body": "We'll let you know when someone writes to you. You can change which notifications you get in settings at any time.",
+    "notify_sample_private_title": "New message",
+    "notify_sample_private_body": "Are we meeting tomorrow?",
+    "notify_sample_group_title": "Book group",
+    "notify_sample_group_body": "Has anyone read the new chapter?",
+    "notify_allow": "Allow notifications",
+    "notify_later": "Not now",
+    "next": "Continue",
     "skip": "Skip",
-    "done": "Done"
+    "done": "Get started"
   },
   "chat_user_list": {
     "title": "Messages",

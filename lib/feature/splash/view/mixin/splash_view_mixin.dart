@@ -36,10 +36,8 @@ mixin SplashViewMixin on BaseState<SplashView> {
       if (!mounted) return;
       await AutoRouter.of(context).replace(const IntroductionRoute());
     } else {
-      final isLoggedIn = await splashViewModel.hasToken();
-      if (!mounted) return;
-      await AutoRouter.of(context)
-          .replace(isLoggedIn ? const HomeRoute() : const LoginRoute());
+      // Guests can read entries and content too; the home page offers the login.
+      await AutoRouter.of(context).replace(const HomeRoute());
     }
   }
 

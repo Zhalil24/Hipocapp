@@ -23,7 +23,6 @@ dependencies:
   
   #Widgets
   toggle_switch: ^2.3.0
-  introduction_screen: ^4.0.0
   shimmer: ^3.0.0
   
   url_launcher: ^6.3.1
@@ -39,6 +38,10 @@ dependencies:
   vexana: ^5.0.3
   signalr_netcore: ^1.4.3
   permission_handler: ^12.0.0
+
+  #Push notifications (16.x / 4.x: works with the project's AGP 8.11 and Kotlin 2.2.20)
+  firebase_core: ^4.2.0
+  firebase_messaging: ^16.0.4
   
   #State
   flutter_bloc: ^9.0.0

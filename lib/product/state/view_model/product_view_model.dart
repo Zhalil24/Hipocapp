@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:hipocapp/product/cache/model/onboarding_cache_model.dart';
@@ -86,7 +88,8 @@ final class ProductViewModel extends BaseCubit<ProdcutState> {
     emit(state.copyWith(isLogin: true));
     final userId = await _getUserId();
     await ProductStateItems.signalRService.startConnection();
-    await PushPermission.instance.registerDevice();
+    // Not awaited: getting a push token may take seconds and must not hold up the login.
+    unawaited(PushPermission.instance.registerDevice());
     await ProductStateItems.sessionManager.loadPermissions();
     return userId;
   }
@@ -97,10 +100,12 @@ final class ProductViewModel extends BaseCubit<ProdcutState> {
   /// Also, removes the user token from the cache.
   ///
   /// Returns a Future<void> that resolves when the logout operation is complete.
-  Future<void> onLogout() async {
+  ///
+  /// [sessionExpired]: the server already rejected this session.
+  Future<void> onLogout({bool sessionExpired = false}) async {
     emit(state.copyWith(isLogin: false, currentUserId: 0, userName: ''));
     // Ends the session on the server too (refresh token revoked) and closes the live connection.
-    await PushPermission.instance.unregisterDevice();
+    await PushPermission.instance.unregisterDevice(notifyServer: !sessionExpired);
     await ProductStateItems.signalRService.stop();
     await ProductStateItems.sessionManager.logout();
   }

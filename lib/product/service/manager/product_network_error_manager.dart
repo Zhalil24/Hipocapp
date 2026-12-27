@@ -21,6 +21,9 @@ final class ProductNetworkErrorManager {
 
     _isRedirecting = true;
     try {
+      // Guests may browse; only a signed-in user with a rejected session goes to the login page.
+      final user = await ProductStateItems.sessionManager.current();
+      if (user == null || user.token.isEmpty) return;
       await ProductStateItems.productCache.userCacheOperation
           .remove('user_token');
       if (context.mounted) {

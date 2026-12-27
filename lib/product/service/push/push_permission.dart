@@ -5,9 +5,7 @@ import 'package:vexana/vexana.dart';
 
 /// Supplies the device's push token (Firebase Cloud Messaging).
 ///
-/// Until Firebase is set up there is no provider, so nothing is registered and nothing is sent.
-/// To enable push: add firebase_core + firebase_messaging, run `flutterfire configure`, and set
-/// [PushPermission.tokenProvider] to `() => FirebaseMessaging.instance.getToken()` in main.
+/// Set by `FirebasePush.initialize`. Without a provider nothing is registered and nothing is sent.
 typedef PushTokenProvider = Future<String?> Function();
 
 /// Asks for notification permission only when the user wants it, then registers the device.
@@ -17,6 +15,9 @@ final class PushPermission {
   static final PushPermission instance = PushPermission._();
 
   PushTokenProvider? tokenProvider;
+
+  /// Makes the current token invalid on this phone.
+  Future<void> Function()? tokenRemover;
 
   Future<bool> isGranted() async => (await Permission.notification.status).isGranted;
 
@@ -30,9 +31,12 @@ final class PushPermission {
   }
 
   /// Sends the push token to the API. Safe to call on every app start; it only updates the device.
+  /// Does nothing while signed out: the device is registered right after login.
   Future<void> registerDevice() async {
     final provider = tokenProvider;
     if (provider == null || !await isGranted()) return;
+    final user = await ProductStateItems.sessionManager.current();
+    if (user == null || user.token.isEmpty) return;
     final token = await provider();
     if (token == null || token.isEmpty) return;
     try {
@@ -46,7 +50,15 @@ final class PushPermission {
   }
 
   /// Called on logout so a shared phone stops receiving the previous user's messages.
-  Future<void> unregisterDevice() async {
+  ///
+  /// Pass [notifyServer] false when the session was rejected: the API call would only start another
+  /// token refresh. Deleting the token is enough then, the server drops it on the next send.
+  Future<void> unregisterDevice({bool notifyServer = true}) async {
+    if (notifyServer) await _removeFromServer();
+    await tokenRemover?.call();
+  }
+
+  Future<void> _removeFromServer() async {
     final provider = tokenProvider;
     if (provider == null) return;
     final token = await provider();

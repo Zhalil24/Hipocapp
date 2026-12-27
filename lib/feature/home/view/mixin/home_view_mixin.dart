@@ -36,7 +36,8 @@ mixin HomeViewMixin on BaseState<HomeView> {
     _homeViewModel.changeEntries(true);
     textController = TextEditingController();
     contentSearchController = TextEditingController();
-    _homeViewModel.getGroupList();
+    // Groups are only for signed-in users.
+    if (productViewModel.state.isLogin) unawaited(_homeViewModel.getGroupList());
     timer = null;
   }
 

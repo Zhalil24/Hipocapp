@@ -187,9 +187,10 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
   Widget _buildGroupsSection(BuildContext context, HomeViewState state) {
     return Padding(
       padding: EdgeInsets.only(top: context.sized.normalValue * 3.5),
-      child: AutoSlidingGroupContainer(
-        groups: state.groupListModel ?? const [],
-      ),
+      // Guests have no groups; only the space for the search bar on top is kept.
+      child: productViewModel.state.isLogin
+          ? AutoSlidingGroupContainer(groups: state.groupListModel ?? const [])
+          : const SizedBox.shrink(),
     );
   }
 

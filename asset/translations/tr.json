@@ -234,14 +234,23 @@
     }
   },
   "introduction": {
-    "page_discover_title": "Keşfet ve Oku",
-    "page_discover_body": "İlgi alanlarına göre başlıkları keşfet, kullanıcıların deneyimlerini ve yorumlarını oku.",
-    "page_share_title": "Fikrini Paylaş",
-    "page_share_body": "Düşüncelerini özgürce yaz, başkalarının fikirlerine katkıda bulun ya da yeni bir başlık başlat.",
-    "page_connect_title": "Sohbet Et ve Bağlan",
-    "page_connect_body": "Ortak ilgi alanlarında insanlarla tanış, sohbet et ve topluluğa dahil ol.\n\nBu özellikleri kullanmak için hesap oluşturman gerekir.",
+    "page_discover_title": "Keşfet ve oku",
+    "page_discover_body": "İlgini çeken başlıkları bul, başkalarının deneyimlerini ve yorumlarını oku.",
+    "page_share_title": "Fikrini paylaş",
+    "page_share_body": "Bir başlığa yaz ya da kendi başlığını aç, sohbeti sen başlat.",
+    "page_connect_title": "Sohbet et",
+    "page_connect_body": "Aynı konulara ilgi duyan insanlarla birebir ya da grupta konuş.",
+    "page_notify_title": "Mesajları kaçırma",
+    "page_notify_body": "Sana biri yazdığında haber verelim. Hangi bildirimleri alacağını ayarlardan istediğin zaman değiştirebilirsin.",
+    "notify_sample_private_title": "Yeni mesaj",
+    "notify_sample_private_body": "Yarın buluşuyor muyuz?",
+    "notify_sample_group_title": "Kitap grubu",
+    "notify_sample_group_body": "Yeni bölümü okuyan var mı?",
+    "notify_allow": "Bildirimlere izin ver",
+    "notify_later": "Şimdi değil",
+    "next": "Devam",
     "skip": "Atla",
-    "done": "Bitir"
+    "done": "Başla"
   },
   "chat_user_list": {
     "title": "Mesajlar",
