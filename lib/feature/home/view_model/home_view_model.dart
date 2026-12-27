@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:gen/gen.dart';
 import 'package:hipocapp/feature/home/view_model/state/home_view_state.dart';
 import 'package:hipocapp/product/service/interface/content_operarion.dart';
 import 'package:hipocapp/product/service/interface/entry_operation.dart';
