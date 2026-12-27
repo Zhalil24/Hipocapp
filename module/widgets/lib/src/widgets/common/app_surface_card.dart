@@ -25,7 +25,7 @@ class AppSurfaceCard extends StatelessWidget {
       margin: margin,
       padding: padding ?? EdgeInsets.all(context.sized.height * 0.03),
       decoration: BoxDecoration(
-        color: colorScheme.surface.withValues(alpha: isDark ? 0.90 : 0.95),
+        color: isDark ? colorScheme.surfaceContainer : colorScheme.surface.withValues(alpha: 0.95),
         borderRadius: BorderRadius.circular(normal * 1.6),
         border: Border.all(
           color: colorScheme.outline.withValues(alpha: 0.18),

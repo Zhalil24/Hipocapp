@@ -70,8 +70,6 @@ class _IntroductionViewState extends BaseState<IntroductionView> with Introducti
                   child: FilledButton(
                     onPressed: isBusy ? null : () => unawaited(onPrimaryPressed()),
                     style: FilledButton.styleFrom(
-                      // onPrimary is black in the dark theme and hard to read on primary.
-                      foregroundColor: Colors.white,
                       minimumSize: const Size.fromHeight(54),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -151,8 +149,7 @@ class _IntroductionDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final activeColor = theme.brightness == Brightness.dark ? Colors.white : theme.colorScheme.primary;
+    final activeColor = Theme.of(context).colorScheme.primary;
 
     return Semantics(
       label: '${index + 1} / $count',

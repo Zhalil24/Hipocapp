@@ -1,92 +1,102 @@
 import 'package:flutter/material.dart';
 
-/// Project Custom Color
+/// Project colors. Text and icon colors keep at least 4.5:1 contrast on the surface they are used on.
 final class CustomColorScheme {
   CustomColorScheme._();
 
-  /// Light Color Scheme
+  /// Violet to navy, for panels with white text. The same in both themes.
+  static const brandGradient = [Color(0xFF6613F7), Color(0xFF2B4560)];
+
   static const lightColorScheme = ColorScheme(
-    brightness: Brightness.light, // Tema türü: Açık tema
+    brightness: Brightness.light,
 
-    //primary: Color(0xFF7C3AED), // Ana renk — Butonlar, AppBar, Seçili bileşenler
-    primary: Color.fromARGB(255, 102, 19, 247),
-    onPrimary: Colors.white, // Primary üzerinde yazı/icon — Kontrast için beyaz
-    primaryContainer: Color(0xFFFFE082), // Primary arka planı (kartlar, kutular)
-    onPrimaryContainer: Colors.black, // PrimaryContainer üzerindeki yazılar
+    // Buttons, links, selected items
+    primary: Color(0xFF6613F7),
+    onPrimary: Colors.white,
+    primaryContainer: Color(0xFFEDE4FF),
+    onPrimaryContainer: Color(0xFF2A0A66),
 
-    secondary: Color(0xFF2b4560), // İkincil vurgu (FAB, toggle, ikonlar)
-    onSecondary: Colors.black, // Secondary üstü (ikon/yazı) rengi
-    secondaryContainer: Color(0xFFFFB74D), // Secondary arka planı (kart, etiket)
-    onSecondaryContainer: Colors.black, // SecondaryContainer üstündeki yazılar
+    secondary: Color(0xFF2B4560),
+    onSecondary: Colors.white,
+    // Tonal buttons, selected segments
+    secondaryContainer: Color(0xFFE9E2FA),
+    onSecondaryContainer: Color(0xFF2A0A66),
 
-    tertiary: Color(0xFFFFD700), // Üçüncül renk (bazı uyarılar, sekmeler)
-    onTertiary: Colors.black, // Tertiary üstündeki yazı/icon
-    tertiaryContainer: Color(0xFFFFE57F), // Üçüncül arka planlar
-    onTertiaryContainer: Colors.black, // TertiaryContainer üstü yazı/icon
+    // Warnings
+    tertiary: Color(0xFFFFD700),
+    onTertiary: Colors.black,
+    tertiaryContainer: Color(0xFFFFE57F),
+    onTertiaryContainer: Colors.black,
 
-    error: Color(0xFFD32F2F), // Hata durumu — Formlar, uyarılar
-    onError: Colors.white, // Hata rengi üstünde yazı/icon
-    errorContainer: Color(0xFFF44336), // Hatalı alanlar için arka plan
-    onErrorContainer: Colors.black, // ErrorContainer içindeki metinler
+    error: Color(0xFFC62828),
+    onError: Colors.white,
+    errorContainer: Color(0xFFFFDAD6),
+    onErrorContainer: Color(0xFF5C0A0A),
 
-    surface: Color.fromARGB(255, 255, 255, 255), // Sayfa arka planı / kartlar
-    onSurface: Colors.black, // Yüzey (surface) üzerindeki yazılar
-    onSurfaceVariant: Color(0xFF757575), // Alternatif yazı rengi (ikincil yazılar)
+    // Pages and cards; the containers get darker step by step
+    surface: Colors.white,
+    onSurface: Color(0xFF17151C),
+    onSurfaceVariant: Color(0xFF625F6B),
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Color(0xFFFAF9FC),
+    surfaceContainer: Color(0xFFF6F4FA),
+    surfaceContainerHigh: Color(0xFFF1EEF7),
+    surfaceContainerHighest: Color(0xFFEAE7F1),
 
-    outline: Color(0xFFBDBDBD), // Çizgiler / kenarlar / sınır çizgileri
+    outline: Color(0xFFBDBAC6),
+    outlineVariant: Color(0xFFE2DFE9),
+    shadow: Colors.black45,
+    scrim: Colors.black54,
 
-    shadow: Colors.black45, // Gölge efekti (kart, buton vs.)
-    scrim: Colors.black54, // Arka plan maskesi (dialog vs.)
-
-    inverseSurface: Color.fromARGB(255, 255, 255, 255), // Dark mod arka plan (örn. snackbar)
-    onInverseSurface: Colors.white, // InverseSurface üstündeki yazılar
-    inversePrimary: Colors.black, // Primary rengin dark mode karşılığı
-
-    // NOT: `surfaceTint` Material 3'te kart gölge efektiyle kullanılır
-    surfaceTint: Color(0xFFFFD54F), // Hafif sarı – yüzeylere sıcaklık katmak için
+    // Snack bars
+    inverseSurface: Color(0xFF2B2833),
+    onInverseSurface: Colors.white,
+    inversePrimary: Color(0xFFB9A2FF),
+    surfaceTint: Colors.transparent,
   );
 
-  /// Dark Color Scheme
-  /// 🌙 Dark Color Scheme — Uygulama genelinde karanlık tema için renk ayarları
   static const darkColorScheme = ColorScheme(
-    brightness: Brightness.dark, // Tema türü: Karanlık tema
+    brightness: Brightness.dark,
 
-    primary: Color(0xFF2A4B65), // Altın sarısı — AppBar, butonlar, seçili öğeler de8b32
-    onPrimary: Color.fromARGB(255, 0, 0, 0), // Primary üzerine yazılar/iconlar
+    // Light violet: readable as text on the dark pages and as a button with dark text
+    primary: Color(0xFFB9A2FF),
+    onPrimary: Color(0xFF1B0B45),
+    primaryContainer: Color(0xFF3B2A6B),
+    onPrimaryContainer: Color(0xFFE9DFFF),
 
-    primaryContainer: Color(0xFFFFD54F), // Daha yumuşak sarı — container arka planı
-    onPrimaryContainer: Colors.black, // PrimaryContainer üstü yazı/icon
+    secondary: Color(0xFF9FB3C8),
+    onSecondary: Color(0xFF0F1B28),
+    secondaryContainer: Color(0xFF3A3352),
+    onSecondaryContainer: Color(0xFFE9DFFF),
 
-    secondary: Color(0xFF8899ac), // Sarı — FAB, toggle, aktif simgeler
-    onSecondary: Colors.white, // Secondary üstü yazılar
+    tertiary: Color(0xFFFFD54F),
+    onTertiary: Colors.black,
+    tertiaryContainer: Color(0xFF4A3B00),
+    onTertiaryContainer: Color(0xFFFFE08A),
 
-    secondaryContainer: Color(0xFF665252), // Secondary için arka plan
-    onSecondaryContainer: Colors.black, // SecondaryContainer içi metinler
+    error: Color(0xFFFF8A80),
+    onError: Color(0xFF3B0000),
+    errorContainer: Color(0xFF5C1A1A),
+    onErrorContainer: Color(0xFFFFDAD6),
 
-    tertiary: Color.fromARGB(255, 0, 0, 0),
-    // Lacivert — alternatif vurgu rengi (ikon uyumu için)
-    onTertiary: Colors.white, // Lacivert üzeri yazı/icon
-    tertiaryContainer: Color(0xFF5A74AC), // Hafif açık lacivert
-    onTertiaryContainer: Colors.white, // Container içi metin
+    // Pages are the darkest; cards and menus get lighter step by step
+    surface: Color(0xFF111016),
+    onSurface: Color(0xFFF2F0F7),
+    onSurfaceVariant: Color(0xFFB8B5C4),
+    surfaceContainerLowest: Color(0xFF0C0B10),
+    surfaceContainerLow: Color(0xFF17161D),
+    surfaceContainer: Color(0xFF1C1A23),
+    surfaceContainerHigh: Color(0xFF23212B),
+    surfaceContainerHighest: Color(0xFF2C2A36),
 
-    error: Color(0xFFB71C1C), // Koyu kırmızı — hata durumu
-    onError: Colors.white, // Hata yazısı
-    errorContainer: Color(0xFFD32F2F), // Hatalı alan arka planı
-    onErrorContainer: Colors.black,
+    outline: Color(0xFF6F6C7B),
+    outlineVariant: Color(0xFF35323F),
+    shadow: Colors.black,
+    scrim: Colors.black87,
 
-    surface: Color.fromARGB(255, 0, 0, 0), // Koyu gri/siyah — zemin, kartlar, scaffold
-    onSurface: Colors.white, // Sarımsı yazılar (ikonla uyum)
-    onSurfaceVariant: Colors.white, // İkincil yazı rengi
-
-    outline: Color(0xFF9E9E9E), // Kenarlıklar, divider çizgileri
-
-    shadow: Colors.black, // Gölge efekti
-    scrim: Colors.black87, // Dialog arkası / maske
-
-    inverseSurface: Color(0xFF2A4B65), // Light mod yüzey (örn. snackbar)
-    onInverseSurface: Colors.black, // Inverse üzeri yazı
-
-    inversePrimary: Colors.white, // Primary’nin zıt modu (light için)
-    surfaceTint: Color(0xFFFFA000), // Sarı-turuncu gölge efekti (Material 3)
+    inverseSurface: Color(0xFFE8E5F0),
+    onInverseSurface: Color(0xFF1C1A23),
+    inversePrimary: Color(0xFF6613F7),
+    surfaceTint: Colors.transparent,
   );
 }

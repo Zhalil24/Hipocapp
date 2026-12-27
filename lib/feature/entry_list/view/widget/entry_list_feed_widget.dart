@@ -63,8 +63,9 @@ class EntryListFeedWidget extends StatelessWidget {
           final entry = entries[index];
           return CustomCardWidget(
             isHomeCard: true,
-            title: entry.titleName.toString(),
-            description: entry.entryDescription.toString(),
+            // The title is already in the app bar.
+            title: '',
+            description: entry.entryDescription ?? '',
             userName: entry.userName,
             date: entry.date ?? '',
             userId: entry.userId,

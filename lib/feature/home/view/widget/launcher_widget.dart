@@ -26,9 +26,8 @@ class _LauncherWidgetState extends State<LauncherWidget> {
         onTap: () async {
           final url = widget.link.startsWith('http') ? widget.link : 'https://${widget.link}';
           final uri = Uri.parse(url);
-          if (await canLaunchUrl(uri)) {
-            await launchUrl(uri, mode: LaunchMode.externalApplication);
-          }
+          // No canLaunchUrl check: Android 11+ answers false unless every scheme is listed in the manifest.
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
         },
         child: Container(
           padding: EdgeInsets.symmetric(

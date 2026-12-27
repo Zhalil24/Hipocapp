@@ -378,24 +378,6 @@
     "input_dialog_title_hint": "Örnek: Anatomi notlarını en verimli nasıl çalışırım?",
     "input_dialog_entry_hint": "Konuyu başlatan kısa ama açıklayıcı bir giriş yaz..."
   },
-  "splash": {
-    "hero_badge": "HipocApp açılış deneyimi",
-    "hero_title": "Sağlık topluluğunla buluşman için akışı hazırlıyoruz.",
-    "hero_description": "Tema seçimin, karşılama adımların ve temel uygulama kontrolleri arka planda tamamlanırken seni en doğru ekrana yönlendireceğiz.",
-    "feature_theme_sync": "Tema senkronu",
-    "feature_session_check": "Oturum kontrolü",
-    "feature_first_experience": "İlk deneyim akışı",
-    "status_preparing": "Hazırlanıyor",
-    "status_title": "Seni uygun açılış akışına yönlendiriyoruz.",
-    "status_description": "Kayıtlı tercihlerin ve karşılama adımların kontrol ediliyor. Tamamlandığında bir sonraki ekrana otomatik geçiş yapılacak.",
-    "current_steps_title": "Şu anda yapılanlar",
-    "step_theme_title": "Tema tercihi yükleniyor",
-    "step_theme_description": "Kayıtlı görünüm seçimin uygulama geneline aktarılıyor.",
-    "step_flow_title": "Karşılama akışı kontrol ediliyor",
-    "step_flow_description": "Onboarding gerekip gerekmediği sessizce belirleniyor.",
-    "step_experience_title": "Ana deneyim hazırlanıyor",
-    "step_experience_description": "Seni bir sonraki uygun sayfaya temiz bir geçişle taşıyoruz."
-  },
   "terms": {
     "title": "Şartlar ve Koşullar",
     "view_latest": "Güncel versiyonu web sitesinde görüntüle",

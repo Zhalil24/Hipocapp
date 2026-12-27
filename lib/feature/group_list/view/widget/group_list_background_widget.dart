@@ -10,6 +10,7 @@ class GroupListBackgroundWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     const baseWhite = Colors.white;
+    final pageColor = theme.colorScheme.surface;
 
     return Stack(
       fit: StackFit.expand,
@@ -24,9 +25,9 @@ class GroupListBackgroundWidget extends StatelessWidget {
               end: Alignment.bottomCenter,
               stops: const [0, 0.42, 1],
               colors: [
-                baseWhite.withValues(alpha: isDark ? 0.03 : 0.24),
-                baseWhite.withValues(alpha: isDark ? 0.10 : 0.50),
-                baseWhite.withValues(alpha: isDark ? 0.20 : 0.88),
+                pageColor.withValues(alpha: 0.24),
+                pageColor.withValues(alpha: 0.50),
+                pageColor.withValues(alpha: 0.88),
               ],
             ),
           ),

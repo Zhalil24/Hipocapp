@@ -10,11 +10,13 @@ class HomeBackgroundWidget extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     const baseWhite = Colors.white;
-    final topOverlayColor = isDark ? baseWhite.withValues(alpha: 0.05) : baseWhite.withValues(alpha: 0.35);
+    // Fades the ambient colors out towards the page color.
+    final pageColor = theme.colorScheme.surface;
+    final topOverlayColor = pageColor.withValues(alpha: 0.35);
 
-    final middleOverlayColor = isDark ? baseWhite.withValues(alpha: 0.15) : baseWhite.withValues(alpha: 0.60);
+    final middleOverlayColor = pageColor.withValues(alpha: 0.60);
 
-    final bottomOverlayColor = isDark ? baseWhite.withValues(alpha: 0.30) : baseWhite.withValues(alpha: 1.0);
+    final bottomOverlayColor = pageColor;
 
     return Stack(
       fit: StackFit.expand,

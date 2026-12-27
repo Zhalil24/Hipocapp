@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/init/product_localization.dart';
+import 'package:hipocapp/product/init/theme/custom_color_scheme.dart';
 import 'package:hipocapp/product/utility/enums/locales.dart';
 import 'package:hipocapp/product/widget/terms_popup/terms_popup_widget.dart';
 import 'package:kartal/kartal.dart';
@@ -29,12 +30,12 @@ class CustomDrawerHeader extends StatelessWidget {
     final low = context.sized.lowValue;
     final segmentTextStyle = theme.textTheme.labelSmall?.copyWith(
           color: Colors.white,
-          fontSize: (theme.textTheme.labelSmall?.fontSize ?? normal * 0.5) - 1,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ) ??
         TextStyle(
           color: Colors.white,
-          fontSize: normal * 0.42,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         );
     final selectedLocale =
@@ -45,13 +46,10 @@ class CustomDrawerHeader extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(normal * 0.95),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            colorScheme.primary.withValues(alpha: 0.92),
-            colorScheme.secondary.withValues(alpha: 0.82),
-          ],
+          colors: CustomColorScheme.brandGradient,
         ),
         borderRadius: BorderRadius.circular(normal * 1.55),
         border: Border.all(

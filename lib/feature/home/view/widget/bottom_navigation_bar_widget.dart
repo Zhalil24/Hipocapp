@@ -1,7 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
-import 'package:kartal/kartal.dart';
 
 class BottomNavigationBarWidget extends StatefulWidget {
   const BottomNavigationBarWidget({
@@ -27,19 +26,18 @@ class _BottomNavigationBarWidgetState extends State<BottomNavigationBarWidget> {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: colorScheme.primary,
-            width: 0.5,
+            color: colorScheme.outlineVariant,
           ),
         ),
       ),
       child: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
-        iconSize: context.sized.normalValue * 1.14,
-        selectedFontSize: context.sized.lowValue * 1.3,
-        unselectedFontSize: context.sized.lowValue,
-        backgroundColor: colorScheme.onPrimary,
+        iconSize: 24,
+        selectedFontSize: 12,
+        elevation: 0,
+        backgroundColor: colorScheme.surface,
         selectedItemColor: colorScheme.primary,
-        unselectedItemColor: colorScheme.onSurface.withValues(alpha: 0.6),
+        unselectedItemColor: colorScheme.onSurfaceVariant,
         currentIndex: _selectedIndex,
         onTap: (int index) {
           setState(() {
@@ -54,18 +52,18 @@ class _BottomNavigationBarWidgetState extends State<BottomNavigationBarWidget> {
             label: LocaleKeys.home_bottom_nav_home.tr(),
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.shop_outlined),
-            activeIcon: const Icon(Icons.shop),
+            icon: const Icon(Icons.storefront_outlined),
+            activeIcon: const Icon(Icons.storefront),
             label: LocaleKeys.home_bottom_nav_market.tr(),
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.notifications_none),
-            activeIcon: const Icon(Icons.notifications),
+            icon: const Icon(Icons.campaign_outlined),
+            activeIcon: const Icon(Icons.campaign),
             label: LocaleKeys.home_bottom_nav_announcements.tr(),
           ),
           BottomNavigationBarItem(
-            icon: const Icon(Icons.group_outlined),
-            activeIcon: const Icon(Icons.group),
+            icon: const Icon(Icons.handshake_outlined),
+            activeIcon: const Icon(Icons.handshake),
             label: LocaleKeys.home_bottom_nav_partners.tr(),
           ),
           BottomNavigationBarItem(

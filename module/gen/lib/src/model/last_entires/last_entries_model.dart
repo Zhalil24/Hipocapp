@@ -10,6 +10,7 @@ class LastEntriesModel extends INetworkModel<LastEntriesModel> with EquatableMix
     this.id,
     this.userId,
     this.titleName,
+    this.headerId,
     this.entryDescription,
     this.userNameSurname,
     this.image,
@@ -22,6 +23,7 @@ class LastEntriesModel extends INetworkModel<LastEntriesModel> with EquatableMix
   final int? id;
   final int? userId;
   final String? titleName;
+  final int? headerId;
   final String? entryDescription;
   final String? userNameSurname;
   final String? image;
@@ -29,7 +31,7 @@ class LastEntriesModel extends INetworkModel<LastEntriesModel> with EquatableMix
   final String? date;
 
   @override
-  List<Object?> get props => [id, userId, titleName, entryDescription, userNameSurname, image, userName, date];
+  List<Object?> get props => [id, userId, titleName, headerId, entryDescription, userNameSurname, image, userName, date];
 
   @override
   LastEntriesModel fromJson(Map<String, dynamic> json) => _$LastEntriesModelFromJson(json);
@@ -41,6 +43,7 @@ class LastEntriesModel extends INetworkModel<LastEntriesModel> with EquatableMix
     int? id,
     int? userId,
     String? titleName,
+    int? headerId,
     String? entryDescription,
     String? userNameSurname,
     String? image,
@@ -51,6 +54,7 @@ class LastEntriesModel extends INetworkModel<LastEntriesModel> with EquatableMix
       id: id ?? this.id,
       userId: userId ?? this.userId,
       titleName: titleName ?? this.titleName,
+      headerId: headerId ?? this.headerId,
       entryDescription: entryDescription ?? this.entryDescription,
       userNameSurname: userNameSurname ?? this.userNameSurname,
       image: image ?? this.image,

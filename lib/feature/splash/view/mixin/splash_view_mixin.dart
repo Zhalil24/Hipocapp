@@ -27,7 +27,7 @@ mixin SplashViewMixin on BaseState<SplashView> {
   }
 
   Future<void> _onSplashComplete() async {
-    await Future<void>.delayed(const Duration(seconds: 1));
+    await Future<void>.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
     final onboardingCache = await splashViewModel.getOnBoardingCache();
     if (!mounted) return;

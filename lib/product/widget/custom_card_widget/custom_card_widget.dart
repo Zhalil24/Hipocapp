@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
 import 'package:hipocapp/product/state/base/base_state.dart';
-import 'package:kartal/kartal.dart';
 
 class CustomCardWidget extends StatefulWidget {
   const CustomCardWidget({
@@ -14,6 +13,7 @@ class CustomCardWidget extends StatefulWidget {
     this.userName,
     this.date,
     this.userId,
+    this.onTap,
     required this.isHomeCard,
   });
 
@@ -24,216 +24,145 @@ class CustomCardWidget extends StatefulWidget {
   final int? userId;
   final bool isHomeCard;
 
+  /// E.g. opens the title of the entry.
+  final VoidCallback? onTap;
+
   @override
   State<CustomCardWidget> createState() => _CustomCardWidgetState();
 }
 
-class _CustomCardWidgetState extends BaseState<CustomCardWidget>
-    with TickerProviderStateMixin {
+class _CustomCardWidgetState extends BaseState<CustomCardWidget> {
+  static const _collapsedLines = 6;
+
   bool isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
 
-    String formatDate(String dateString) {
-      if (dateString.trim().isEmpty) return dateString;
-      final cleanedDateString = dateString.split('.').first;
-      final inputFormat = DateFormat("yyyy-MM-dd'T'HH:mm:ss");
-      final outputFormat = DateFormat('dd.MM.yyyy');
-      final dateTime = inputFormat.parse(cleanedDateString);
-      return outputFormat.format(dateTime);
-    }
-
-    return Column(
-      children: [
-        Card(
-          color: colorScheme.onPrimary,
-          margin: EdgeInsets.symmetric(
-            horizontal: context.sized.lowValue * 0.2,
-            vertical: context.sized.lowValue * 0.75,
-          ),
-          elevation: 8,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(context.sized.lowValue * 1.1),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              context.sized.normalValue * 0.78,
-              context.sized.lowValue * 0.9,
-              context.sized.normalValue * 0.78,
-              context.sized.lowValue * 0.75,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+    return Card(
+      elevation: 0,
+      color: isDark ? colorScheme.surfaceContainer : colorScheme.surface,
+      margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: InkWell(
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 8, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (widget.title.trim().isNotEmpty) ...[
                 Text(
                   widget.title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                        height: 1.2,
-                      ),
+                  style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700, height: 1.25),
                 ),
-                SizedBox(height: context.sized.lowValue * 0.85),
-                Text(
-                  widget.description,
-                  maxLines: isExpanded ? null : 6,
-                  overflow:
-                      isExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.48,
-                      ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    onPressed: () {
-                      setState(() => isExpanded = !isExpanded);
-                    },
-                    icon: Icon(
-                      isExpanded ? Icons.expand_less : Icons.expand_more,
-                      size: context.sized.normalValue,
-                      color: colorScheme.primary,
-                    ),
-                    label: Text(
-                      isExpanded
-                          ? LocaleKeys.custom_card_hide.tr()
-                          : LocaleKeys.custom_card_show_more.tr(),
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.primary,
-                      ),
-                    ),
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.sized.lowValue * 0.5,
-                        vertical: context.sized.lowValue * 0.2,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                  ),
-                ),
-                if (widget.userName != null || widget.date != null)
-                  Padding(
-                    padding: EdgeInsets.only(top: context.sized.lowValue * 0.2),
-                    child: Wrap(
-                      spacing: context.sized.normalValue,
-                      runSpacing: context.sized.lowValue * 0.5,
-                      children: [
-                        if (widget.userName != null) ...[
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.person,
-                                size: context.sized.normalValue,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: context.sized.lowValue),
-                              Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(
-                                    context.sized.lowValue,
-                                  ),
-                                  onTap:
-                                      _canOpenProfile ? _openUserProfile : null,
-                                  child: Padding(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: context.sized.lowValue * 0.2,
-                                      vertical: context.sized.lowValue * 0.15,
-                                    ),
-                                    child: Text(
-                                      widget.userName!,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodySmall
-                                          ?.copyWith(
-                                            color: _canOpenProfile
-                                                ? colorScheme.primary
-                                                : Colors.grey[600],
-                                            fontWeight: _canOpenProfile
-                                                ? FontWeight.w700
-                                                : FontWeight.w500,
-                                            decoration: _canOpenProfile
-                                                ? TextDecoration.underline
-                                                : TextDecoration.none,
-                                            decorationColor:
-                                                colorScheme.primary,
-                                          ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                        if (widget.date != null) ...[
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.calendar_today,
-                                size: context.sized.normalValue,
-                                color: Colors.grey,
-                              ),
-                              SizedBox(width: context.sized.lowValue),
-                              Text(
-                                formatDate(widget.date!),
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(color: Colors.grey[600]),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                if (_canSendMessage)
-                  Padding(
-                    padding:
-                        EdgeInsets.only(top: context.sized.normalValue * 0.85),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: FilledButton.icon(
-                        onPressed: _openDirectChat,
-                        icon: const Icon(Icons.chat),
-                        label: Text(
-                          LocaleKeys.custom_card_send_message.tr(),
-                        ),
-                        style: FilledButton.styleFrom(
-                          backgroundColor: colorScheme.primary,
-                          foregroundColor: colorScheme.onPrimary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.sized.mediumValue,
-                            ),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.sized.normalValue * 0.9,
-                            vertical: context.sized.lowValue * 0.9,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 6),
               ],
-            ),
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: _buildDescription(theme),
+              ),
+              _buildFooter(theme),
+            ],
           ),
         ),
-        Divider(
-          height: context.sized.lowValue * 1.8,
-          indent: context.sized.lowValue * 0.2,
-          endIndent: context.sized.lowValue * 0.2,
-          color: Colors.grey,
-        ),
-      ],
+      ),
     );
+  }
+
+  /// The "show more" button appears only when the text does not fit in the collapsed lines.
+  Widget _buildDescription(ThemeData theme) {
+    final style = theme.textTheme.bodyMedium?.copyWith(height: 1.5);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(text: widget.description, style: style),
+          maxLines: _collapsedLines,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final isLong = painter.didExceedMaxLines;
+        painter.dispose();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              widget.description,
+              maxLines: isExpanded ? null : _collapsedLines,
+              overflow: isExpanded ? null : TextOverflow.ellipsis,
+              style: style,
+            ),
+            if (isLong)
+              TextButton(
+                onPressed: () => setState(() => isExpanded = !isExpanded),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                child: Text(
+                  isExpanded ? LocaleKeys.custom_card_hide.tr() : LocaleKeys.custom_card_show_more.tr(),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildFooter(ThemeData theme) {
+    final colorScheme = theme.colorScheme;
+    final metaStyle = theme.textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant);
+    final userName = widget.userName?.trim() ?? '';
+    final date = _formatDate(widget.date);
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          if (userName.isNotEmpty)
+            Flexible(
+              child: InkWell(
+                onTap: _canOpenProfile ? _openUserProfile : null,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    userName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: metaStyle?.copyWith(
+                      color: _canOpenProfile ? colorScheme.primary : null,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          if (userName.isNotEmpty && date.isNotEmpty) const SizedBox(width: 12),
+          if (date.isNotEmpty) Text(date, style: metaStyle),
+          if (_canSendMessage) ...[
+            const Spacer(),
+            IconButton(
+              onPressed: _openDirectChat,
+              tooltip: LocaleKeys.custom_card_send_message.tr(),
+              icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
+              color: colorScheme.primary,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  String _formatDate(String? value) {
+    final date = DateTime.tryParse(value ?? '');
+    return date == null ? '' : DateFormat('dd.MM.yyyy').format(date);
   }
 
   bool get _canOpenProfile {

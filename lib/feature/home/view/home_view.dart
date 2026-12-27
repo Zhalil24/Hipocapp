@@ -231,6 +231,7 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
             userName: entry.userName,
             date: entry.date ?? '',
             userId: entry.userId,
+            onTap: () => _openTitle(entry.titleName, entry.headerId, entry.userId),
           );
         }
 
@@ -241,8 +242,16 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
           description: entry.description ?? ' ',
           userId: entry.userId,
           date: entry.createDate ?? '',
+          onTap: () => _openTitle(entry.titleName, entry.headerId, entry.userId),
         );
       },
+    );
+  }
+
+  void _openTitle(String? titleName, int? headerId, int? userId) {
+    if (titleName == null || titleName.trim().isEmpty) return;
+    unawaited(
+      context.router.push(EntryListRoute(titleName: titleName, headerId: headerId ?? 0, userId: userId ?? 0)),
     );
   }
 

@@ -378,24 +378,6 @@
     "input_dialog_title_hint": "Example: What is the most efficient way to study anatomy notes?",
     "input_dialog_entry_hint": "Write a short but explanatory opening for the topic..."
   },
-  "splash": {
-    "hero_badge": "HipocApp launch experience",
-    "hero_title": "We are preparing the flow that connects you with your healthcare community.",
-    "hero_description": "While your theme choice, onboarding steps, and core app checks are completed in the background, we will direct you to the right screen.",
-    "feature_theme_sync": "Theme sync",
-    "feature_session_check": "Session check",
-    "feature_first_experience": "First experience flow",
-    "status_preparing": "Preparing",
-    "status_title": "We are directing you to the right launch flow.",
-    "status_description": "Your saved preferences and welcome steps are being checked. When it is complete, you will move to the next screen automatically.",
-    "current_steps_title": "What is happening now",
-    "step_theme_title": "Theme preference is loading",
-    "step_theme_description": "Your saved appearance choice is being applied across the app.",
-    "step_flow_title": "Welcome flow is being checked",
-    "step_flow_description": "Whether onboarding is needed is determined quietly.",
-    "step_experience_title": "Main experience is being prepared",
-    "step_experience_description": "We are moving you to the next suitable page with a clean transition."
-  },
   "terms": {
     "title": "Terms and Conditions",
     "view_latest": "View latest version on website",
