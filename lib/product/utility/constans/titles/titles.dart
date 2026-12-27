@@ -17,13 +17,13 @@ const Map<String, Map<String, String>> menuStructure = {
     'Mühendislik - Mimari': 'Devlet-Özel Üniversiteler',
     'Matematik Fizik': 'Yurtdışı Ve Yatay Geçişler',
     'Kimya - Biyoloji': 'Dhy Kılavuzu',
-    'Dil Tarhi Coğrafya': 'TUSa Hazırlık',
+    'Dil Tarih Coğrafya': 'TUSa Hazırlık',
     'Eğitim Psikoloji Felsefe': 'Ders Çalışılabilecek Yerler',
     'Ekonomi Hukuk': 'Kaynak Bulma',
   },
   'Öğrenci': {
     'Üniversiteler ve Bölümler': 'Eğitim Araştırma Hastaneleri',
-    'Denklikler vev Geçişler': 'Aile Hekimliği',
+    'Denklikler ve Geçişler': 'Aile Hekimliği',
     'Genel Konular': 'Dhy Kılavuzu',
   }
 };
