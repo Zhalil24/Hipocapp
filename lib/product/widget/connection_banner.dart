@@ -1,5 +1,7 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hipocapp/product/hub/signalr_service.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 
 /// A thin bar while the live connection is down. Waits two seconds before showing,
@@ -47,7 +49,7 @@ class _ConnectionBannerState extends State<ConnectionBanner> {
                       SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.8, color: colorScheme.onTertiaryContainer)),
                       const SizedBox(width: 8),
                       Text(
-                        'Bağlantı koptu, yeniden bağlanılıyor…',
+                        LocaleKeys.chat_reconnecting.tr(),
                         style: Theme.of(context).textTheme.labelMedium?.copyWith(color: colorScheme.onTertiaryContainer),
                       ),
                     ],

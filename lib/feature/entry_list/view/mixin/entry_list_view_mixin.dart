@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:hipocapp/feature/entry_list/view/entry_list_view.dart';
 import 'package:hipocapp/feature/entry_list/view_model/entry_list_view_model.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/service/entry_list_service.dart';
 import 'package:hipocapp/product/service/entry_service.dart';
 import 'package:hipocapp/product/service/manager/product_network_error_manager.dart';
@@ -13,8 +15,6 @@ mixin EntryListViewMixin on BaseState<EntryListView> {
   late final ProductNetworkErrorManager _productNetworkErrorManager;
   late final EntryListViewModel _entryListViewModel;
   late final TextEditingController entryController;
-  late final GlobalKey<FormState> formKey;
-  late final FocusNode entryFocusNode;
 
   EntryListViewModel get entryListViewModel => _entryListViewModel;
 
@@ -31,33 +31,27 @@ mixin EntryListViewMixin on BaseState<EntryListView> {
       entryOperation: EntryService(ProductStateItems.productNetworkManager),
     );
     entryController = TextEditingController();
-    formKey = GlobalKey<FormState>();
-    entryFocusNode = FocusNode();
     unawaited(_entryListViewModel.getEntryList(widget.titleName));
   }
 
-  Future<void> submitEntry() async {
-    if (!(formKey.currentState?.validate() ?? false)) return;
+  /// Returns null when the entry was sent, otherwise the message to show in the form.
+  Future<String?> submitEntry() async {
     final currentUserId = productViewModel.state.currentUserId;
-    if (currentUserId == null) return;
+    if (currentUserId == null) return LocaleKeys.entry_list_send_failed.tr();
 
-    final text = entryController.text.trim();
-    if (text.isEmpty) return;
-
-    await entryListViewModel.createEntry(
+    final error = await entryListViewModel.createEntry(
       widget.titleName,
-      text,
+      entryController.text.trim(),
       widget.headerId,
       currentUserId,
     );
-    entryController.clear();
-    entryFocusNode.unfocus();
+    if (error == null && mounted) entryController.clear();
+    return error;
   }
 
   @override
   void dispose() {
     entryController.dispose();
-    entryFocusNode.dispose();
     super.dispose();
   }
 }

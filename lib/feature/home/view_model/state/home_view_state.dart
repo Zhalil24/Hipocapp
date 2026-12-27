@@ -5,7 +5,8 @@ final class HomeViewState extends Equatable {
   HomeViewState(
       {required this.isLoading,
       this.lastEntries = const [],
-      this.groupListModel = const [],
+      this.groupListModel,
+      this.hasError = false,
       this.randomEntries = const [],
       this.isLastEntries = false,
       this.isRandomEntries = false,
@@ -18,6 +19,9 @@ final class HomeViewState extends Equatable {
 
   final bool isLoading;
   final bool isLoadingSearchbar;
+
+  /// The last request failed (e.g. no internet).
+  final bool hasError;
   final bool isLastEntries;
   final bool isRandomEntries;
   final List<LastEntriesModel>? lastEntries;
@@ -27,11 +31,14 @@ final class HomeViewState extends Equatable {
   final String contentSearchQuery;
   final List<TitleModel> titleModel;
   final String contentType;
+
+  /// Null until loaded.
   final List<GroupListModel>? groupListModel;
 
   @override
   List<Object?> get props => [
         isLoading,
+        hasError,
         lastEntries,
         isLastEntries,
         groupListModel,
@@ -47,6 +54,7 @@ final class HomeViewState extends Equatable {
 
   HomeViewState copyWith(
       {bool? isLoading,
+      bool? hasError,
       List<LastEntriesModel>? lastEntries,
       List<RandomEntriesModel>? randomEntries,
       List<GroupListModel>? groupListModel,
@@ -60,6 +68,7 @@ final class HomeViewState extends Equatable {
       String? contentSearchQuery}) {
     return HomeViewState(
         isLoading: isLoading ?? this.isLoading,
+        hasError: hasError ?? this.hasError,
         isLoadingSearchbar: isLoadingSearchbar ?? this.isLoadingSearchbar,
         lastEntries: lastEntries ?? this.lastEntries,
         contentType: contentType ?? this.contentType,

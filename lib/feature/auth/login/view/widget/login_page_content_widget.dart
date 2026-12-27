@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:gen/gen.dart';
 import 'package:kartal/kartal.dart';
+import 'package:widgets/widgets.dart';
 
 import 'login_background_widget.dart';
 import 'login_form_widget.dart';
@@ -77,7 +79,9 @@ class LoginPageContentWidget extends StatelessWidget {
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const LoginHeroPanelWidget(isCompact: true),
+                                AuthLogo(
+                                  image: Assets.images.logo.image(package: 'gen', excludeFromSemantics: true),
+                                ),
                                 SizedBox(height: normal + (low * 0.5)),
                                 LoginFormWidget(
                                   isLoading: isLoading,

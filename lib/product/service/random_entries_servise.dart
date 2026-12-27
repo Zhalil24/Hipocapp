@@ -16,6 +16,8 @@ final class RandomEntriesService extends RandomEntryOperation {
       method: RequestType.GET,
     );
 
+    // Null tells the page that the request failed; an empty list means there is nothing to show.
+    if (response.error != null) return null;
     return response.data?.randomEntries ?? [];
   }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/service/push/push_permission.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:vexana/vexana.dart';
@@ -43,7 +45,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
         _pushAllowed = allowed;
       });
     } on DioException {
-      _show('Ayarlar yüklenemedi.');
+      _show(LocaleKeys.settings_load_failed.tr());
     }
   }
 
@@ -58,7 +60,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
     try {
       await _dio.put<Map<String, dynamic>>('api/notifications/preferences', data: next);
     } on DioException {
-      _show('Ayar kaydedilemedi.');
+      _show(LocaleKeys.settings_save_failed.tr());
     }
   }
 
@@ -66,7 +68,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
     final granted = await PushPermission.instance.request();
     if (!mounted) return;
     setState(() => _pushAllowed = granted);
-    _show(granted ? 'Bildirimler açıldı.' : 'İzin verilmedi. Telefon ayarlarından açabilirsiniz.');
+    _show(granted ? LocaleKeys.settings_push_on.tr() : LocaleKeys.settings_push_denied.tr());
   }
 
   Future<void> _unblock(int userId) async {
@@ -74,12 +76,12 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
       await _dio.delete<Map<String, dynamic>>('api/moderation/blocks/$userId');
       setState(() => _blocked.removeWhere((b) => b['userId'] == userId));
     } on DioException {
-      _show('Engel kaldırılamadı.');
+      _show(LocaleKeys.settings_unblock_failed.tr());
     }
   }
 
   Future<void> _logoutEverywhere() async {
-    final confirmed = await _confirm('Tüm cihazlardan çıkış', 'Bütün cihazlardaki oturumlar kapatılsın mı?');
+    final confirmed = await _confirm(LocaleKeys.settings_logout_all_title.tr(), LocaleKeys.settings_logout_all_message.tr());
     if (!confirmed) return;
     try {
       await _dio.post<Map<String, dynamic>>('api/user/LogoutAll');
@@ -95,25 +97,25 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Hesabı sil'),
+        title: Text(LocaleKeys.settings_delete_title.tr()),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Kişisel bilgileriniz silinir ve hesabınız kapatılır. Yazdıklarınız "Silinmiş Kullanıcı" adıyla kalır. Bu işlem geri alınamaz.'),
+            Text(LocaleKeys.settings_delete_message.tr()),
             const SizedBox(height: 12),
             TextField(
               controller: passwordController,
               obscureText: true,
-              decoration: const InputDecoration(labelText: 'Onay için şifreniz'),
+              decoration: InputDecoration(labelText: LocaleKeys.settings_delete_password.tr()),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(LocaleKeys.general_button_cancel.tr())),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Theme.of(context).colorScheme.error),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Kalıcı olarak sil'),
+            child: Text(LocaleKeys.settings_delete_confirm.tr()),
           ),
         ],
       ),
@@ -129,10 +131,10 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
         await widget.onLoggedOut();
         return;
       }
-      _show((response.data?['message'] as String?) ?? 'Hesap silinemedi.');
+      _show((response.data?['message'] as String?) ?? LocaleKeys.settings_delete_failed.tr());
     } on DioException catch (error) {
       final data = error.response?.data;
-      _show(data is Map<String, dynamic> ? (data['message'] as String? ?? 'Hesap silinemedi.') : 'Hesap silinemedi.');
+      _show(data is Map<String, dynamic> ? (data['message'] as String? ?? LocaleKeys.settings_delete_failed.tr()) : LocaleKeys.settings_delete_failed.tr());
     }
   }
 
@@ -143,8 +145,8 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
           title: Text(title),
           content: Text(message),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Evet')),
+            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(LocaleKeys.general_button_cancel.tr())),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(LocaleKeys.settings_yes.tr())),
           ],
         ),
       ) ??
@@ -168,7 +170,7 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
         );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Hesap ayarları')),
+      appBar: AppBar(title: Text(LocaleKeys.settings_title.tr())),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 250),
         child: prefs == null
@@ -176,39 +178,39 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
             : ListView(
                 key: const ValueKey('settings'),
                 children: [
-                  section('Bildirimler'),
+                  section(LocaleKeys.settings_section_notifications.tr()),
                   if (!_pushAllowed)
                     ListTile(
                       leading: const Icon(Icons.notifications_active_outlined),
-                      title: const Text('Yeni mesajlarda bildirim almak ister misiniz?'),
-                      trailing: FilledButton(onPressed: _askPushPermission, child: const Text('İzin ver')),
+                      title: Text(LocaleKeys.settings_push_question.tr()),
+                      trailing: FilledButton(onPressed: _askPushPermission, child: Text(LocaleKeys.settings_push_allow.tr())),
                     ),
-                  toggle('notifyPrivateMessages', 'Özel mesaj bildirimleri'),
-                  toggle('notifyGroupMessages', 'Grup mesajı bildirimleri'),
-                  toggle('notificationPreview', 'Bildirimde mesaj içeriğini göster', "Kapalıyken sadece 'Yeni mesajınız var' yazar"),
-                  section('Gizlilik'),
-                  toggle('showOnlineStatus', 'Çevrimiçi durumumu göster'),
-                  section('Engellenen kullanıcılar'),
+                  toggle('notifyPrivateMessages', LocaleKeys.settings_notify_private.tr()),
+                  toggle('notifyGroupMessages', LocaleKeys.settings_notify_group.tr()),
+                  toggle('notificationPreview', LocaleKeys.settings_notify_preview.tr(), LocaleKeys.settings_notify_preview_hint.tr()),
+                  section(LocaleKeys.settings_section_privacy.tr()),
+                  toggle('showOnlineStatus', LocaleKeys.settings_show_online.tr()),
+                  section(LocaleKeys.settings_section_blocked.tr()),
                   if (_blocked.isEmpty)
-                    const ListTile(title: Text('Engellediğiniz kimse yok.'))
+                    ListTile(title: Text(LocaleKeys.settings_nobody_blocked.tr()))
                   else
                     ..._blocked.map(
                       (b) => ListTile(
                         leading: const Icon(Icons.block_rounded),
                         title: Text('@${b['userName']}'),
-                        trailing: TextButton(onPressed: () => _unblock(b['userId'] as int), child: const Text('Engeli kaldır')),
+                        trailing: TextButton(onPressed: () => _unblock(b['userId'] as int), child: Text(LocaleKeys.settings_unblock.tr())),
                       ),
                     ),
-                  section('Oturumlar'),
+                  section(LocaleKeys.settings_section_sessions.tr()),
                   ListTile(
                     leading: const Icon(Icons.devices_other_rounded),
-                    title: const Text('Tüm cihazlardan çıkış yap'),
+                    title: Text(LocaleKeys.settings_logout_all.tr()),
                     onTap: _logoutEverywhere,
                   ),
-                  section('Hesap'),
+                  section(LocaleKeys.settings_section_account.tr()),
                   ListTile(
                     leading: Icon(Icons.delete_forever_rounded, color: theme.colorScheme.error),
-                    title: Text('Hesabımı sil', style: TextStyle(color: theme.colorScheme.error)),
+                    title: Text(LocaleKeys.settings_delete_account.tr(), style: TextStyle(color: theme.colorScheme.error)),
                     onTap: _deleteAccount,
                   ),
                   const SizedBox(height: 32),

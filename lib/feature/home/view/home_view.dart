@@ -12,6 +12,7 @@ import 'package:hipocapp/feature/home/view/widget/bottom_navigation_bar_widget.d
 import 'package:hipocapp/feature/home/view/widget/content_card_skeleton_widget.dart';
 import 'package:hipocapp/feature/home/view/widget/content_card_widget.dart';
 import 'package:hipocapp/feature/home/view/widget/entry_bar_widget.dart';
+import 'package:hipocapp/feature/home/view/widget/group_card_skeleton_widget.dart';
 import 'package:hipocapp/feature/home/view/widget/home_background_widget.dart';
 import 'package:hipocapp/feature/home/view/widget/home_content_search_card_widget.dart';
 import 'package:hipocapp/feature/home/view/widget/search_bar_widget.dart';
@@ -37,6 +38,9 @@ final class HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
+  /// Kept free on top for the floating search bar.
+  static const double _searchBarSpace = 72;
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HomeViewModel>(
@@ -97,10 +101,13 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
           ),
         ),
         Expanded(
-          child: _buildContentListBody(
-            context: context,
-            state: state,
-            visibleItems: visibleItems,
+          child: RefreshIndicator(
+            onRefresh: homeViewModel.refresh,
+            child: _buildContentListBody(
+              context: context,
+              state: state,
+              visibleItems: visibleItems,
+            ),
           ),
         ),
       ],
@@ -120,25 +127,16 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
     }
 
     if (visibleItems.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: EdgeInsets.all(context.sized.normalValue * 1.25),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: context.sized.width * 0.78,
-            ),
-            child: AppEmptyStateCard(
-              icon: Icons.inbox_outlined,
-              title: LocaleKeys.home_content_empty_title.tr(),
-              message: LocaleKeys.home_content_empty_message.tr(),
-            ),
-          ),
-        ),
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        children: [_buildEmptyState(state)],
       );
     }
 
     return ListView.builder(
       controller: scrollController,
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.symmetric(
         vertical: context.sized.normalValue * 1.25,
         horizontal: context.sized.lowValue * 0.35,
@@ -166,31 +164,32 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
   }
 
   Widget _buildHomeContent(BuildContext context, HomeViewState state) {
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            controller: scrollController,
-            children: [
-              _buildGroupsSection(context, state),
-              SizedBox(height: context.sized.normalValue * 1.2),
-              _buildEntryFilterBar(context),
-              SizedBox(height: context.sized.normalValue * 0.85),
-              _buildEntriesSection(context, state),
-            ],
-          ),
-        ),
-      ],
+    return RefreshIndicator(
+      onRefresh: homeViewModel.refresh,
+      // Below the floating search bar.
+      edgeOffset: _searchBarSpace,
+      child: ListView(
+        controller: scrollController,
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.only(top: _searchBarSpace, bottom: 24),
+        children: [
+          _buildGroupsSection(state),
+          _buildEntryFilterBar(context),
+          const SizedBox(height: 10),
+          _buildEntriesSection(context, state),
+        ],
+      ),
     );
   }
 
-  Widget _buildGroupsSection(BuildContext context, HomeViewState state) {
+  /// The user's channels; hidden for guests and for users without a channel.
+  Widget _buildGroupsSection(HomeViewState state) {
+    final groups = state.groupListModel;
+    if (!productViewModel.state.isLogin || (groups != null && groups.isEmpty)) return const SizedBox.shrink();
+
     return Padding(
-      padding: EdgeInsets.only(top: context.sized.normalValue * 3.5),
-      // Guests have no groups; only the space for the search bar on top is kept.
-      child: productViewModel.state.isLogin
-          ? AutoSlidingGroupContainer(groups: state.groupListModel ?? const [])
-          : const SizedBox.shrink(),
+      padding: const EdgeInsets.only(bottom: 16),
+      child: groups == null ? const GroupSkeleton() : AutoSlidingGroupContainer(groups: groups),
     );
   }
 
@@ -212,6 +211,11 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
           ),
         ),
       );
+    }
+
+    final hasEntries = (state.isLastEntries ? state.lastEntries : state.randomEntries)?.isNotEmpty ?? false;
+    if (!hasEntries) {
+      return Padding(padding: const EdgeInsets.all(20), child: _buildEmptyState(state));
     }
 
     return ListView.builder(
@@ -245,6 +249,24 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
           onTap: () => _openTitle(entry.titleName, entry.headerId, entry.userId),
         );
       },
+    );
+  }
+
+  /// Nothing to show, or the request failed: then with a "try again" button.
+  Widget _buildEmptyState(HomeViewState state) {
+    if (state.hasError) {
+      return AppEmptyStateCard(
+        icon: Icons.wifi_off_rounded,
+        title: LocaleKeys.home_load_failed_title.tr(),
+        message: LocaleKeys.home_load_failed_message.tr(),
+        actionLabel: LocaleKeys.general_button_retry.tr(),
+        onAction: () => unawaited(homeViewModel.refresh(showLoading: true)),
+      );
+    }
+    return AppEmptyStateCard(
+      icon: Icons.inbox_outlined,
+      title: LocaleKeys.home_content_empty_title.tr(),
+      message: LocaleKeys.home_content_empty_message.tr(),
     );
   }
 
@@ -291,27 +313,17 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
   }
 
   String _resolveContentSearchHint(String contentType) {
-    final isTurkish = context.locale.languageCode == 'tr';
-
     if (contentType == ContentTypeEnum.getCampains.value) {
-      return isTurkish
-          ? 'Market i\u00e7i ara'
-          : LocaleKeys.home_content_search_market.tr();
+      return LocaleKeys.home_content_search_market.tr();
     }
     if (contentType == ContentTypeEnum.getJobAdvertisements.value) {
-      return isTurkish
-          ? '\u0130lan i\u00e7i ara'
-          : LocaleKeys.home_content_search_announcements.tr();
+      return LocaleKeys.home_content_search_announcements.tr();
     }
     if (contentType == ContentTypeEnum.getThesisConsultation.value) {
-      return isTurkish
-          ? 'Partnerler i\u00e7i ara'
-          : LocaleKeys.home_content_search_partners.tr();
+      return LocaleKeys.home_content_search_partners.tr();
     }
     if (contentType == ContentTypeEnum.getDraws.value) {
-      return isTurkish
-          ? 'E\u011fitimler i\u00e7i ara'
-          : LocaleKeys.home_content_search_trainings.tr();
+      return LocaleKeys.home_content_search_trainings.tr();
     }
     return LocaleKeys.home_search_hint.tr();
   }

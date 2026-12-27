@@ -6,5 +6,6 @@ export 'auth_dropdown_field.dart';
 export 'auth_form_card.dart';
 export 'auth_form_header.dart';
 export 'auth_info_banner.dart';
+export 'auth_logo.dart';
 export 'auth_text_field.dart';
 export 'auth_upload_card.dart';

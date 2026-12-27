@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
+import 'package:hipocapp/product/init/theme/custom_color_scheme.dart';
 import 'package:kartal/kartal.dart';
 
 class RegisterHeroPanelWidget extends StatelessWidget {
@@ -25,13 +26,10 @@ class RegisterHeroPanelWidget extends StatelessWidget {
       padding: EdgeInsets.all(panelPadding),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(normal * 2),
-        gradient: LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            colorScheme.secondary.withValues(alpha: isDark ? 0.92 : 0.88),
-            colorScheme.primary.withValues(alpha: isDark ? 0.84 : 0.78),
-          ],
+          colors: CustomColorScheme.brandGradient,
         ),
         boxShadow: [
           BoxShadow(

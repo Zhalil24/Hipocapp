@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:core/core.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:gen/gen.dart';
 import 'package:hipocapp/feature/chat/view_model/state/chat_view_state.dart';
 import 'package:hipocapp/product/cache/model/user_cache_model.dart';
 import 'package:hipocapp/product/hub/signalr_service.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/service/interface/message_operation.dart';
 import 'package:hipocapp/product/state/base/base_cuibt.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
@@ -157,7 +159,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     } on Object catch (error) {
       _markPrivateFailed(clientMessageId);
       setServiceRespnonse(
-        error.toString().contains('blocked') ? 'Bu kullanıcıyla mesajlaşamazsınız.' : 'Mesaj gönderilemedi. Bağlantı gelince tekrar deneyin.',
+        error.toString().contains('blocked') ? LocaleKeys.chat_peer_blocked.tr() : LocaleKeys.chat_send_failed.tr(),
       );
     }
   }
@@ -255,7 +257,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
 
     void closeGroup(List<Object?>? args) {
       if (_first(args) == _activeGroupId) {
-        emit(state.copyWith(isGroupClosed: true, serviceResponseMessage: 'Bu gruba artık erişiminiz yok.'));
+        emit(state.copyWith(isGroupClosed: true, serviceResponseMessage: LocaleKeys.chat_no_group_access.tr()));
       }
     }
 
@@ -313,7 +315,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
           .map((m) => m.clientMessageId == clientMessageId ? m.copyWith(isPending: false, isFailed: true) : m)
           .toList();
       emit(state.copyWith(groupMessageList: list));
-      setServiceRespnonse('Mesaj gönderilemedi. Bağlantı gelince tekrar deneyin.');
+      setServiceRespnonse(LocaleKeys.chat_send_failed.tr());
     }
   }
 

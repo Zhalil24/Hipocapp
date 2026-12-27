@@ -528,7 +528,7 @@ class _ProfileQuickActions extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.settings_rounded),
-              label: const Text('Hesap ayarları'),
+              label: Text(LocaleKeys.settings_title.tr()),
               style: OutlinedButton.styleFrom(
                 minimumSize: Size.fromHeight(context.sized.height * 0.049),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(normal)),

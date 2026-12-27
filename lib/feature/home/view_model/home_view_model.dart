@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:gen/gen.dart';
 import 'package:hipocapp/feature/home/view_model/state/home_view_state.dart';
 import 'package:hipocapp/product/service/interface/content_operarion.dart';
@@ -28,10 +30,8 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
   late final ContentOperarion _contentOperarion;
   late final TitleOperation _titleOperation;
 
-  /// Change loading state
-  void changeLoading() {
-    emit(state.copyWith(isLoading: !state.isLoading));
-  }
+  /// Number of the newest request; an older answer must not end its loading state.
+  int _requestId = 0;
 
   /// Change entries to last entries or random entries.
   Future<void> changeEntries(bool isChange) async {
@@ -47,20 +47,38 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
     }
   }
 
-  /// Get last entries
-  Future<void> getLastEntries() async {
-    changeLoading();
-    final resp = await _lastEntriesOperation.getLastEntries();
-    emit(state.copyWith(lastEntries: resp));
-    changeLoading();
+  Future<void> getLastEntries({bool showLoading = true}) => _load(showLoading, () async {
+        final entries = await _lastEntriesOperation.getLastEntries();
+        emit(state.copyWith(lastEntries: entries));
+        return entries != null;
+      });
+
+  Future<void> getRandomEntries({bool showLoading = true}) => _load(showLoading, () async {
+        final entries = await _randomEntryOperation.getRandomEntries();
+        emit(state.copyWith(randomEntries: entries));
+        return entries != null;
+      });
+
+  /// Pull to refresh and "try again": loads what is on screen again.
+  Future<void> refresh({bool showLoading = false}) {
+    if (state.contentType != ContentTypeEnum.home.value) {
+      return getContentList(state.contentType, showLoading: showLoading);
+    }
+    return state.isLastEntries
+        ? getLastEntries(showLoading: showLoading)
+        : getRandomEntries(showLoading: showLoading);
   }
 
-  /// Get random entries
-  Future<void> getRandomEntries() async {
-    changeLoading();
-    final resp = await _randomEntryOperation.getRandomEntries();
-    emit(state.copyWith(randomEntries: resp));
-    changeLoading();
+  /// Runs [request], which returns false when it failed, and keeps the loading and error state.
+  Future<void> _load(bool showLoading, Future<bool> Function() request) async {
+    final requestId = ++_requestId;
+    emit(state.copyWith(isLoading: showLoading, hasError: false));
+    var succeeded = false;
+    try {
+      succeeded = await request();
+    } finally {
+      if (requestId == _requestId) emit(state.copyWith(isLoading: false, hasError: !succeeded));
+    }
   }
 
   /// Change contet type
@@ -83,6 +101,7 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
           filteredContentModel: const [],
         ),
       );
+      unawaited(refresh());
       return;
     }
 
@@ -90,25 +109,26 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
       state.copyWith(
         contentType: selectedContentType.value,
         contentSearchQuery: '',
+        contentModel: const [],
         filteredContentModel: const [],
       ),
     );
-    getContentList(selectedContentType.value);
+    unawaited(getContentList(selectedContentType.value));
   }
 
-  /// Get random entries
-  Future<void> getContentList(String contentName) async {
-    changeLoading();
-    final resp = await _contentOperarion.getContentList(contentName);
-    emit(
-      state.copyWith(
-        contentModel: resp ?? const <ContentModel>[],
-        filteredContentModel: resp ?? const <ContentModel>[],
-        contentSearchQuery: '',
-      ),
-    );
-    changeLoading();
-  }
+  Future<void> getContentList(String contentName, {bool showLoading = true}) => _load(showLoading, () async {
+        final content = await _contentOperarion.getContentList(contentName);
+        // Another tab was opened in the meantime.
+        if (state.contentType != contentName) return true;
+        emit(
+          state.copyWith(
+            contentModel: content,
+            filteredContentModel: content,
+            contentSearchQuery: '',
+          ),
+        );
+        return content != null;
+      });
 
   void filterContentList(String query) {
     final normalizedQuery = query.trim().toLowerCase();
@@ -150,15 +170,9 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
     emit(state.copyWith(titleModel: []));
   }
 
-  /// Fetches the list of groups from the server and updates the state with the
-  /// fetched groups. The method shows a loading indicator while fetching the data.
-  ///
-  /// The method will emit a new state with the updated group list once the data
-  /// is fetched from the server.
+  /// The user's channels; the section stays hidden when there are none.
   Future<void> getGroupList() async {
-    changeLoading();
-    final resp = await _groupListOperation.getGroupList();
-    emit(state.copyWith(groupListModel: resp));
-    changeLoading();
+    final groups = await _groupListOperation.getGroupList();
+    emit(state.copyWith(groupListModel: groups ?? const []));
   }
 }

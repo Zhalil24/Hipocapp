@@ -1,4 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:vexana/vexana.dart';
 
@@ -16,20 +18,20 @@ class ChatUserMenu extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Kullanıcıyı engelle'),
-        content: Text('$userName engellensin mi? Birbirinize mesaj gönderemezsiniz.'),
+        title: Text(LocaleKeys.chat_block_title.tr()),
+        content: Text(LocaleKeys.chat_block_message.tr(namedArgs: {'user': userName})),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Engelle')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(LocaleKeys.general_button_cancel.tr())),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(LocaleKeys.chat_block.tr())),
         ],
       ),
     );
     if (confirmed != true) return;
     try {
       await ProductStateItems.productNetworkManager.post<Map<String, dynamic>>('api/moderation/blocks/$userId');
-      messenger.showSnackBar(const SnackBar(content: Text('Kullanıcı engellendi.')));
+      messenger.showSnackBar(SnackBar(content: Text(LocaleKeys.chat_blocked.tr())));
     } on DioException {
-      messenger.showSnackBar(const SnackBar(content: Text('Kullanıcı engellenemedi.')));
+      messenger.showSnackBar(SnackBar(content: Text(LocaleKeys.chat_block_failed.tr())));
     }
   }
 
@@ -39,16 +41,16 @@ class ChatUserMenu extends StatelessWidget {
     final send = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('$userName kullanıcısını şikâyet et'),
+        title: Text(LocaleKeys.chat_report_title.tr(namedArgs: {'user': userName})),
         content: TextField(
           controller: reasonController,
           maxLines: 4,
           maxLength: 1000,
-          decoration: const InputDecoration(hintText: 'Kısaca ne olduğunu yazın'),
+          decoration: InputDecoration(hintText: LocaleKeys.chat_report_hint.tr()),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Vazgeç')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Gönder')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(LocaleKeys.general_button_cancel.tr())),
+          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(LocaleKeys.general_button_send.tr())),
         ],
       ),
     );
@@ -60,9 +62,9 @@ class ChatUserMenu extends StatelessWidget {
         'api/moderation/reports',
         data: {'targetType': 'user', 'targetId': userId, 'reason': reason},
       );
-      messenger.showSnackBar(const SnackBar(content: Text('Şikâyetiniz alındı, teşekkürler.')));
+      messenger.showSnackBar(SnackBar(content: Text(LocaleKeys.chat_report_sent.tr())));
     } on DioException {
-      messenger.showSnackBar(const SnackBar(content: Text('Şikâyet gönderilemedi.')));
+      messenger.showSnackBar(SnackBar(content: Text(LocaleKeys.chat_report_failed.tr())));
     }
   }
 
@@ -75,10 +77,10 @@ class ChatUserMenu extends StatelessWidget {
         _ChatUserAction.block => _block(context),
       },
       itemBuilder: (context) => [
-        const PopupMenuItem(value: _ChatUserAction.report, child: Text('Şikâyet et')),
+        PopupMenuItem(value: _ChatUserAction.report, child: Text(LocaleKeys.chat_report.tr())),
         PopupMenuItem(
           value: _ChatUserAction.block,
-          child: Text('Engelle', style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          child: Text(LocaleKeys.chat_block.tr(), style: TextStyle(color: Theme.of(context).colorScheme.error)),
         ),
       ],
     );

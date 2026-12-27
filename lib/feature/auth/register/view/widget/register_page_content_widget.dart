@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
 import 'package:kartal/kartal.dart';
+import 'package:widgets/widgets.dart';
 
 import 'register_background_widget.dart';
 import 'register_form_widget.dart';
@@ -120,7 +121,9 @@ class RegisterPageContentWidget extends StatelessWidget {
                           : Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                const RegisterHeroPanelWidget(isCompact: true),
+                                AuthLogo(
+                                  image: Assets.images.logo.image(package: 'gen', excludeFromSemantics: true),
+                                ),
                                 SizedBox(height: normal + (low * 0.5)),
                                 RegisterFormWidget(
                                   isLoading: isLoading,

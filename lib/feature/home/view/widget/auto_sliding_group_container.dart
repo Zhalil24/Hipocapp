@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
 import 'package:hipocapp/feature/home/view/widget/group_card_skeleton_widget.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
+import 'package:hipocapp/product/init/theme/custom_color_scheme.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
 import 'package:kartal/kartal.dart';
 
@@ -133,7 +134,6 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
     }
 
     final group = widget.groups[_currentIndex];
-    final colorScheme = Theme.of(context).colorScheme;
     final displayTitle = _displayGroupName(
       group.groupName ?? LocaleKeys.home_group_fallback_title.tr(),
     );
@@ -142,22 +142,13 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
       padding: EdgeInsets.symmetric(horizontal: context.sized.lowValue * 0.35),
       child: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
+          // The same in both themes; the light primary colour of the dark theme was too bright here.
+          gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              colorScheme.primary.withValues(alpha: 0.85),
-              colorScheme.primary,
-            ],
+            colors: CustomColorScheme.brandGradient,
           ),
           borderRadius: BorderRadius.circular(context.sized.normalValue),
-          boxShadow: [
-            BoxShadow(
-              color: colorScheme.primary.withValues(alpha: 0.3),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
         ),
         child: Stack(
           children: [
@@ -198,7 +189,7 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                         style: TextStyle(
                           fontSize: context.sized.normalValue * 1.02,
                           fontWeight: FontWeight.w700,
-                          color: colorScheme.onPrimary,
+                          color: Colors.white,
                         ),
                       ),
                       Container(
@@ -213,9 +204,9 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                         child: Text(
                           '${_currentIndex + 1}/${widget.groups.length}',
                           style: TextStyle(
-                            fontSize: context.sized.lowValue * 0.9,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: colorScheme.onPrimary,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -237,7 +228,7 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                             style: TextStyle(
                               fontSize: context.sized.normalValue * 1.18,
                               fontWeight: FontWeight.w700,
-                              color: colorScheme.onPrimary,
+                              color: Colors.white,
                             ),
                           ),
                           SizedBox(height: context.sized.lowValue * 0.4),
@@ -245,7 +236,7 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                             group.description ?? LocaleKeys.home_group_fallback_description.tr(),
                             style: TextStyle(
                               fontSize: context.sized.normalValue * 0.86,
-                              color: colorScheme.onPrimary.withValues(alpha: 0.85),
+                              color: Colors.white.withValues(alpha: 0.85),
                               height: 1.5,
                             ),
                             maxLines: 2,
@@ -263,13 +254,11 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           _NavigationButton(
-                            colorScheme: colorScheme,
                             icon: Icons.chevron_left_rounded,
                             onPressed: _goToPreviousGroup,
                           ),
                           SizedBox(width: context.sized.lowValue * 0.5),
                           _NavigationButton(
-                            colorScheme: colorScheme,
                             icon: Icons.chevron_right_rounded,
                             onPressed: _goToNextGroup,
                           ),
@@ -286,14 +275,14 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
                           child: Text(
                             LocaleKeys.home_group_join_cta.tr(),
                             style: TextStyle(
-                              fontSize: context.sized.lowValue * 1.1,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
                         style: FilledButton.styleFrom(
                           backgroundColor: Colors.white.withValues(alpha: 0.25),
-                          foregroundColor: colorScheme.onPrimary,
+                          foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
                             horizontal: context.sized.normalValue * 0.9,
                             vertical: context.sized.lowValue,
@@ -344,12 +333,10 @@ class _AutoSlidingGroupContainerState extends State<AutoSlidingGroupContainer> {
 
 class _NavigationButton extends StatelessWidget {
   const _NavigationButton({
-    required this.colorScheme,
     required this.icon,
     required this.onPressed,
   });
 
-  final ColorScheme colorScheme;
   final IconData icon;
   final VoidCallback onPressed;
 
@@ -365,7 +352,7 @@ class _NavigationButton extends StatelessWidget {
         onPressed: onPressed,
         icon: Icon(
           icon,
-          color: colorScheme.onPrimary,
+          color: Colors.white,
         ),
       ),
     );
