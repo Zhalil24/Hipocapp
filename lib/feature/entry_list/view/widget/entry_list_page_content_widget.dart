@@ -9,6 +9,7 @@ class EntryListPageContentWidget extends StatelessWidget {
     required this.isLoggedIn,
     required this.userId,
     required this.onRefresh,
+    required this.onEntryDeleted,
     super.key,
   });
 
@@ -17,6 +18,7 @@ class EntryListPageContentWidget extends StatelessWidget {
   final bool isLoggedIn;
   final int userId;
   final Future<void> Function() onRefresh;
+  final ValueChanged<int?> onEntryDeleted;
 
   @override
   Widget build(BuildContext context) {
@@ -31,6 +33,7 @@ class EntryListPageContentWidget extends StatelessWidget {
             entries: entries,
             isLoggedIn: isLoggedIn,
             userId: userId,
+            onEntryDeleted: onEntryDeleted,
           ),
           // Room for the "write" button, so it never covers the last entry.
           const SliverPadding(padding: EdgeInsets.only(bottom: 80)),

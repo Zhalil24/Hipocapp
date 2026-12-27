@@ -229,7 +229,10 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
         if (state.isLastEntries) {
           final entry = state.lastEntries![i];
           return CustomCardWidget(
+            key: ValueKey(entry.id),
             isHomeCard: true,
+            entryId: entry.id,
+            onDeleted: () => homeViewModel.removeEntry(entry.id),
             title: entry.titleName ?? ' ',
             description: entry.entryDescription ?? ' ',
             userName: entry.userName,
@@ -241,7 +244,10 @@ class _HomeViewState extends BaseState<HomeView> with HomeViewMixin {
 
         final entry = state.randomEntries![i];
         return CustomCardWidget(
+          key: ValueKey(entry.id),
           isHomeCard: true,
+          entryId: entry.id,
+          onDeleted: () => homeViewModel.removeEntry(entry.id),
           title: entry.titleName ?? ' ',
           description: entry.description ?? ' ',
           userId: entry.userId,

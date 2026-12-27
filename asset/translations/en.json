@@ -293,6 +293,33 @@
       "open_direct": "Open the community channel and join the conversation directly"
     }
   },
+  "moderation": {
+    "title": "Moderation",
+    "reports": "Reports",
+    "group_requests": "Channel join requests",
+    "empty_title": "Nothing is waiting",
+    "no_reports": "There are no open reports.",
+    "no_group_requests": "No join requests are waiting.",
+    "show_resolved": "Show closed reports too",
+    "reported_by": "Reported by @{user}",
+    "resolve": "Reviewed, close",
+    "resolved": "Closed",
+    "resolved_done": "The report was closed.",
+    "target_user": "User",
+    "target_entry": "Entry",
+    "target_message": "Message",
+    "target_group_message": "Group message",
+    "wants_to_join": "Wants to join {group}",
+    "approve": "Approve",
+    "reject": "Reject",
+    "approved": "The request was approved.",
+    "rejected": "The request was rejected.",
+    "action_failed": "That did not work. Refresh the list and try again.",
+    "delete_entry_title": "Delete this entry?",
+    "delete_entry_message": "The entry is deleted permanently for everyone.",
+    "delete_entry_done": "The entry was deleted.",
+    "delete_entry_failed": "The entry could not be deleted. Try again."
+  },
   "settings": {
     "title": "Account settings",
     "load_failed": "Settings could not be loaded.",

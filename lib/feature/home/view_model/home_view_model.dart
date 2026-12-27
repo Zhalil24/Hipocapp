@@ -59,6 +59,16 @@ final class HomeViewModel extends BaseCubit<HomeViewState> {
         return entries != null;
       });
 
+  /// Takes a deleted entry out of both lists.
+  void removeEntry(int? id) {
+    emit(
+      state.copyWith(
+        lastEntries: state.lastEntries?.where((entry) => entry.id != id).toList(),
+        randomEntries: state.randomEntries?.where((entry) => entry.id != id).toList(),
+      ),
+    );
+  }
+
   /// Pull to refresh and "try again": loads what is on screen again.
   Future<void> refresh({bool showLoading = false}) {
     if (state.contentType != ContentTypeEnum.home.value) {

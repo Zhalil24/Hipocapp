@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:hipocapp/feature/moderation/view/group_requests_view.dart';
+import 'package:hipocapp/feature/moderation/view/reports_view.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/service/push/push_permission.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
+import 'package:hipocapp/product/utility/enums/app_permission.dart';
 import 'package:vexana/vexana.dart';
 
-/// Notifications, privacy, blocked users, sessions and account deletion.
+/// Notifications, privacy, blocked users, sessions and account deletion; for moderators also their pages.
 ///
 /// Notifications are opt-in: the system permission is asked only when the user taps
 /// "Bildirimlere izin ver", and the device is registered with the API only after that.
@@ -38,6 +41,8 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
       final prefs = await _dio.get<Map<String, dynamic>>('api/notifications/preferences');
       final blocked = await _dio.get<Map<String, dynamic>>('api/moderation/blocks');
       final allowed = await PushPermission.instance.isGranted();
+      // The role may have changed since the app started.
+      await ProductStateItems.sessionManager.loadPermissions();
       if (!mounted) return;
       setState(() {
         _preferences = prefs.data?['data'] as Map<String, dynamic>?;
@@ -47,6 +52,10 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
     } on DioException {
       _show(LocaleKeys.settings_load_failed.tr());
     }
+  }
+
+  void _open(Widget page) {
+    unawaited(Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page)));
   }
 
   void _show(String message) {
@@ -156,6 +165,9 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final prefs = _preferences;
+    final session = ProductStateItems.sessionManager;
+    final canManageReports = session.hasPermission(AppPermission.reportsManage);
+    final canManageGroups = session.hasPermission(AppPermission.chatGroupsManage);
 
     Widget section(String title) => Padding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
@@ -178,6 +190,21 @@ class _AccountSettingsViewState extends State<AccountSettingsView> {
             : ListView(
                 key: const ValueKey('settings'),
                 children: [
+                  if (canManageReports || canManageGroups) section(LocaleKeys.moderation_title.tr()),
+                  if (canManageReports)
+                    ListTile(
+                      leading: const Icon(Icons.flag_outlined),
+                      title: Text(LocaleKeys.moderation_reports.tr()),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => _open(const ReportsView()),
+                    ),
+                  if (canManageGroups)
+                    ListTile(
+                      leading: const Icon(Icons.group_add_outlined),
+                      title: Text(LocaleKeys.moderation_group_requests.tr()),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => _open(const GroupRequestsView()),
+                    ),
                   section(LocaleKeys.settings_section_notifications.tr()),
                   if (!_pushAllowed)
                     ListTile(

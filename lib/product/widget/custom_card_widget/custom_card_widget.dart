@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/product/navigation/app_router.dart';
 import 'package:hipocapp/product/state/base/base_state.dart';
+import 'package:hipocapp/product/widget/custom_card_widget/entry_delete_button.dart';
 
 class CustomCardWidget extends StatefulWidget {
   const CustomCardWidget({
@@ -14,6 +15,8 @@ class CustomCardWidget extends StatefulWidget {
     this.date,
     this.userId,
     this.onTap,
+    this.entryId,
+    this.onDeleted,
     required this.isHomeCard,
   });
 
@@ -26,6 +29,10 @@ class CustomCardWidget extends StatefulWidget {
 
   /// E.g. opens the title of the entry.
   final VoidCallback? onTap;
+
+  /// With both, moderators can delete the entry.
+  final int? entryId;
+  final VoidCallback? onDeleted;
 
   @override
   State<CustomCardWidget> createState() => _CustomCardWidgetState();
@@ -125,36 +132,42 @@ class _CustomCardWidgetState extends BaseState<CustomCardWidget> {
       constraints: const BoxConstraints(minHeight: 48),
       child: Row(
         children: [
-          if (userName.isNotEmpty)
-            Flexible(
-              child: InkWell(
-                onTap: _canOpenProfile ? _openUserProfile : null,
-                borderRadius: BorderRadius.circular(8),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    userName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: metaStyle?.copyWith(
-                      color: _canOpenProfile ? colorScheme.primary : null,
-                      fontWeight: FontWeight.w600,
+          Expanded(
+            child: Row(
+              children: [
+                if (userName.isNotEmpty)
+                  Flexible(
+                    child: InkWell(
+                      onTap: _canOpenProfile ? _openUserProfile : null,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        child: Text(
+                          userName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: metaStyle?.copyWith(
+                            color: _canOpenProfile ? colorScheme.primary : null,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ),
+                if (userName.isNotEmpty && date.isNotEmpty) const SizedBox(width: 12),
+                if (date.isNotEmpty) Text(date, style: metaStyle),
+              ],
             ),
-          if (userName.isNotEmpty && date.isNotEmpty) const SizedBox(width: 12),
-          if (date.isNotEmpty) Text(date, style: metaStyle),
-          if (_canSendMessage) ...[
-            const Spacer(),
+          ),
+          if (_canSendMessage)
             IconButton(
               onPressed: _openDirectChat,
               tooltip: LocaleKeys.custom_card_send_message.tr(),
               icon: const Icon(Icons.chat_bubble_outline_rounded, size: 20),
               color: colorScheme.primary,
             ),
-          ],
+          if (widget.entryId != null && widget.onDeleted != null)
+            EntryDeleteButton(entryId: widget.entryId!, onDeleted: widget.onDeleted!),
         ],
       ),
     );

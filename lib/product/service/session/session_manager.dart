@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hipocapp/product/cache/model/user_cache_model.dart';
 import 'package:hipocapp/product/init/config/app_environment.dart';
+import 'package:hipocapp/product/utility/enums/app_permission.dart';
 import 'package:vexana/vexana.dart';
 
 /// Keeps the access token fresh.
@@ -87,11 +88,11 @@ final class SessionManager {
     return false;
   }
 
-  List<String> _permissions = const [];
+  /// The user's permissions, see [AppPermission]. Empty for guests and normal users.
+  final ValueNotifier<Set<String>> permissions = ValueNotifier(const {});
 
-  /// The user's permissions (same names as the API, e.g. "chat.groups.manage").
   /// Only hides what the user cannot do; the API checks every request anyway.
-  bool hasPermission(String permission) => _permissions.contains(permission);
+  bool hasPermission(AppPermission permission) => permissions.value.contains(permission.value);
 
   Future<void> loadPermissions() async {
     final token = await freshAccessToken();
@@ -101,7 +102,7 @@ final class SessionManager {
         'api/user/me/permissions',
         options: Options(headers: {'Authorization': 'Bearer $token'}),
       );
-      _permissions = ((response.data?['data'] as List<dynamic>?) ?? const []).map((e) => e.toString()).toList();
+      permissions.value = ((response.data?['data'] as List<dynamic>?) ?? const []).map((e) => e.toString()).toSet();
     } on DioException {
       // Keep the previous list when offline.
     }
@@ -110,7 +111,7 @@ final class SessionManager {
   /// Ends this device's session on the server and forgets it here.
   Future<void> logout() async {
     final refreshToken = (await current())?.refreshToken ?? '';
-    _permissions = const [];
+    permissions.value = const {};
     await _userCache.remove(_cacheKey);
     if (refreshToken.isEmpty) return;
     try {

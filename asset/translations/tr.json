@@ -293,6 +293,33 @@
       "open_direct": "Topluluk kanalını aç ve sohbete doğrudan bağlan"
     }
   },
+  "moderation": {
+    "title": "Yönetim",
+    "reports": "Şikâyetler",
+    "group_requests": "Kanal katılma istekleri",
+    "empty_title": "Bekleyen bir şey yok",
+    "no_reports": "Açık şikâyet yok.",
+    "no_group_requests": "Onay bekleyen katılma isteği yok.",
+    "show_resolved": "Kapatılanları da göster",
+    "reported_by": "Bildiren: @{user}",
+    "resolve": "İncelendi, kapat",
+    "resolved": "Kapatıldı",
+    "resolved_done": "Şikâyet kapatıldı.",
+    "target_user": "Kullanıcı",
+    "target_entry": "Entry",
+    "target_message": "Mesaj",
+    "target_group_message": "Grup mesajı",
+    "wants_to_join": "{group} kanalına katılmak istiyor",
+    "approve": "Onayla",
+    "reject": "Reddet",
+    "approved": "İstek onaylandı.",
+    "rejected": "İstek reddedildi.",
+    "action_failed": "İşlem yapılamadı. Listeyi yenileyip tekrar dene.",
+    "delete_entry_title": "Entry silinsin mi?",
+    "delete_entry_message": "Entry herkes için kalıcı olarak silinir.",
+    "delete_entry_done": "Entry silindi.",
+    "delete_entry_failed": "Entry silinemedi. Tekrar dene."
+  },
   "settings": {
     "title": "Hesap ayarları",
     "load_failed": "Ayarlar yüklenemedi.",

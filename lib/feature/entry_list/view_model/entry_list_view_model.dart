@@ -48,6 +48,11 @@ final class EntryListViewModel extends BaseCubit<EntryListViewState> {
     }
   }
 
+  /// Takes a deleted entry out of the list.
+  void removeEntry(int? id) {
+    emit(state.copyWith(entryListModel: state.entryListModel?.where((entry) => entry.id != id).toList()));
+  }
+
   /// Sends an entry. Returns null when it was saved, otherwise what went wrong.
   Future<String?> createEntry(String title, String desc, int headerId, int userId) async {
     final response = await _entryOperation.createEntry(

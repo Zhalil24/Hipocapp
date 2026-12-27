@@ -13,6 +13,7 @@ class EntryListFeedWidget extends StatelessWidget {
     required this.entries,
     required this.isLoggedIn,
     required this.userId,
+    required this.onEntryDeleted,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class EntryListFeedWidget extends StatelessWidget {
   final List<EntryListModel> entries;
   final bool isLoggedIn;
   final int userId;
+  final ValueChanged<int?> onEntryDeleted;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +64,10 @@ class EntryListFeedWidget extends StatelessWidget {
         itemBuilder: (context, index) {
           final entry = entries[index];
           return CustomCardWidget(
+            key: ValueKey(entry.id),
             isHomeCard: true,
+            entryId: entry.id,
+            onDeleted: () => onEntryDeleted(entry.id),
             // The title is already in the app bar.
             title: '',
             description: entry.entryDescription ?? '',

@@ -76,6 +76,7 @@ class _EntryListViewState extends BaseState<EntryListView>
                     isLoading: state.isLoading,
                     isLoggedIn: productViewModel.state.isLogin,
                     userId: widget.userId,
+                    onEntryDeleted: entryListViewModel.removeEntry,
                     onRefresh: () => entryListViewModel.getEntryList(widget.titleName, showLoading: false),
                   );
                 },
