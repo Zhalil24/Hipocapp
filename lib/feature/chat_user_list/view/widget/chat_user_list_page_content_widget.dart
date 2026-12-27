@@ -1,11 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
-import 'package:hipocapp/feature/chat_user_list/view/widget/chat_user_list_header_card_widget.dart';
-import 'package:hipocapp/feature/chat_user_list/view/widget/group_list_widget.dart';
-import 'package:hipocapp/feature/chat_user_list/view/widget/user_list_widget.dart';
+import 'package:hipocapp/feature/chat_user_list/view/widget/chat_list_tile_widget.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 import 'package:hipocapp/feature/chat_user_list/view_model/state/chat_user_list_view_state.dart';
+import 'package:hipocapp/product/utility/date/chat_time.dart';
 import 'package:hipocapp/product/utility/enums/chat_tab_type.dart';
 import 'package:hipocapp/product/widget/custom_loader/custom_loader_widget.dart';
 import 'package:kartal/kartal.dart';
@@ -31,7 +30,6 @@ class ChatUserListPageContentWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normal = context.sized.normalValue;
     final users = state.filteredProfiles ?? <ProfileModel>[];
     final recentUsers = state.lastMessageUsers ?? <ProfileModel>[];
     final groups = state.groups ?? <GroupModel>[];
@@ -40,33 +38,14 @@ class ChatUserListPageContentWidget extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       slivers: [
         SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            normal * 0.82,
-            normal * 0.7,
-            normal * 0.82,
-            normal * 1.4,
-          ),
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
           sliver: SliverToBoxAdapter(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ChatUserListHeaderCardWidget(
-                  usersCount: state.profileModel?.length ?? 0,
-                  conversationCount: recentUsers.length,
-                  channelCount: groups.length,
-                ),
-                SizedBox(height: normal),
-                AppSurfaceCard(
-                  padding: EdgeInsets.all(context.sized.height * 0.022),
-                  child: AppSegmentedTabBar<ChatTabType>(
-                    items: ChatTabType.values,
-                    selectedItem: state.activeTab,
-                    labelBuilder: _tabLabel,
-                    iconBuilder: _tabIcon,
-                    onChanged: onTabChanged,
-                  ),
-                ),
-              ],
+            child: AppSegmentedTabBar<ChatTabType>(
+              items: ChatTabType.values,
+              selectedItem: state.activeTab,
+              labelBuilder: _tabLabel,
+              iconBuilder: _tabIcon,
+              onChanged: onTabChanged,
             ),
           ),
         ),
@@ -109,27 +88,18 @@ class ChatUserListPageContentWidget extends StatelessWidget {
                 : LocaleKeys.chat_user_list_empty_users_message.tr(),
           );
         }
-        return SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            context.sized.normalValue * 0.82,
-            0,
-            context.sized.normalValue * 0.82,
-            context.sized.normalValue * 1.6,
-          ),
-          sliver: SliverList.builder(
-            itemCount: users.length,
-            itemBuilder: (context, index) {
-              final profile = users[index];
-              return UserListWidget(
-                username: _resolveUserName(profile.username),
-                photoURL: profile.photoURL ?? '',
-                isOnline: profile.isOnline,
-                onTap: () async {
-                  await onUserSelected(profile);
-                },
-              );
-            },
-          ),
+        return SliverList.builder(
+          itemCount: users.length,
+          itemBuilder: (context, index) {
+            final profile = users[index];
+            return ChatListTileWidget(
+              title: _resolveUserName(profile.username),
+              subtitle: (profile.isOnline ?? false) ? LocaleKeys.general_status_online.tr() : null,
+              photoURL: profile.photoURL,
+              isOnline: profile.isOnline ?? false,
+              onTap: () => onUserSelected(profile),
+            );
+          },
         );
       case ChatTabType.pastMessages:
         if (recentUsers.isEmpty) {
@@ -140,29 +110,22 @@ class ChatUserListPageContentWidget extends StatelessWidget {
             message: LocaleKeys.chat_user_list_empty_conversations_message.tr(),
           );
         }
-        return SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            context.sized.normalValue * 0.82,
-            0,
-            context.sized.normalValue * 0.82,
-            context.sized.normalValue * 1.6,
-          ),
-          sliver: SliverList.builder(
-            itemCount: recentUsers.length,
-            itemBuilder: (context, index) {
-              final profile = recentUsers[index];
-              final unreadCount = unreadCountForUser(profile.id ?? 0);
-              return UserListWidget(
-                unreadMessageCount: unreadCount,
-                isOnline: profile.isOnline,
-                username: _resolveUserName(profile.username),
-                photoURL: profile.photoURL ?? '',
-                onTap: () async {
-                  await onRecentChatSelected(profile);
-                },
-              );
-            },
-          ),
+        return SliverList.builder(
+          itemCount: recentUsers.length,
+          itemBuilder: (context, index) {
+            final profile = recentUsers[index];
+            final lastMessage = _lastMessageWith(profile.id);
+            final time = ChatTime.parse(lastMessage?.sentAt);
+            return ChatListTileWidget(
+              title: _resolveUserName(profile.username),
+              subtitle: _preview(lastMessage, profile.id),
+              time: time == null ? null : ChatTime.short(time),
+              photoURL: profile.photoURL,
+              isOnline: profile.isOnline ?? false,
+              unreadCount: unreadCountForUser(profile.id ?? 0),
+              onTap: () => onRecentChatSelected(profile),
+            );
+          },
         );
       case ChatTabType.groups:
         if (groups.isEmpty) {
@@ -173,28 +136,36 @@ class ChatUserListPageContentWidget extends StatelessWidget {
             message: LocaleKeys.chat_user_list_empty_groups_message.tr(),
           );
         }
-        return SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            context.sized.normalValue * 0.82,
-            0,
-            context.sized.normalValue * 0.82,
-            context.sized.normalValue * 1.6,
-          ),
-          sliver: SliverList.builder(
-            itemCount: groups.length,
-            itemBuilder: (context, index) {
-              final group = groups[index];
-              return GroupListWidget(
-                groupName: group.groupName,
-                memberCount: group.members?.length,
-                onTap: () async {
-                  await onGroupSelected(group);
-                },
-              );
-            },
-          ),
+        return SliverList.builder(
+          itemCount: groups.length,
+          itemBuilder: (context, index) {
+            final group = groups[index];
+            final memberCount = group.members?.length ?? 0;
+            return ChatListTileWidget(
+              title: group.groupName ?? LocaleKeys.general_fallback_unknown_group.tr(),
+              subtitle: memberCount > 0
+                  ? LocaleKeys.general_count_person.tr(namedArgs: {'count': '$memberCount'})
+                  : null,
+              icon: Icons.groups_rounded,
+              onTap: () => onGroupSelected(group),
+            );
+          },
         );
     }
+  }
+
+  MessageModel? _lastMessageWith(int? userId) {
+    for (final message in state.messageModel ?? const <MessageModel>[]) {
+      if (message.fromUserId == userId || message.toUserId == userId) return message;
+    }
+    return null;
+  }
+
+  /// The last message on one line; mine start with "You:".
+  String? _preview(MessageModel? message, int? otherUserId) {
+    final text = message?.messageText?.replaceAll(RegExp(r'\s+'), ' ').trim() ?? '';
+    if (text.isEmpty) return null;
+    return message?.toUserId == otherUserId ? '${LocaleKeys.chat_you.tr()}: $text' : text;
   }
 
   Widget _buildEmptyState({

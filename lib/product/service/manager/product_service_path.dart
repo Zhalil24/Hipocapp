@@ -20,7 +20,6 @@ enum ProductServicePath {
   unReadMessageCount('api/chat/GetUnreadMessagesForUser'),
   groups('api/chat/GetGroupsForMobile'),
   getGroupMessages('api/chat/GroupMessagesList'),
-  markMessage('api/chat/MarkMessagesAsRead'),
   getdegree('api/degree/GetDegree'),
   getMessageList('api/chat/MessageList'),
   getGroupList('api/chat/GetAllGroups'),

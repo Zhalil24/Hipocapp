@@ -293,8 +293,10 @@
   },
   "chat": {
     "fallback_title": "Chat",
-    "message_flow": "Message flow",
-    "group_flow": "Group flow",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "You",
+    "send_failed_retry": "Not sent · Try again",
     "invalid_message": "[Invalid message]",
     "decrypt_error": "[Decryption error]",
     "encrypt_error": "[Encryption error]",

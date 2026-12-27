@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hipocapp/feature/chat/view/mixin/chat_view_mixin.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_app_bar.dart';
-import 'package:hipocapp/feature/chat/view/widget/chat_background_widget.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_page_content_widget.dart';
 import 'package:hipocapp/feature/chat/view/widget/chat_user_menu.dart';
 import 'package:hipocapp/feature/chat/view_model/chat_view_model.dart';
@@ -17,6 +16,7 @@ class ChatView extends StatefulWidget {
     super.key,
     this.toUserId,
     this.toUserName,
+    this.photoURL,
     this.isOnline,
     this.groupId,
     this.groupName,
@@ -25,6 +25,7 @@ class ChatView extends StatefulWidget {
 
   final int? toUserId;
   final String? toUserName;
+  final String? photoURL;
   final bool? isOnline;
   final int? groupId;
   final String? groupName;
@@ -56,48 +57,41 @@ class _ChatViewState extends BaseState<ChatView> with ChatViewMixin {
             scrollToLatest(animated: !state.isLoading);
           });
         },
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: ChatBackgroundWidget(),
-            ),
-            Scaffold(
-              backgroundColor: Colors.transparent,
-              appBar: ChatAppBar(
-                userName: widget.toUserName ?? '',
-                groupName: widget.groupName,
-                isOnline: widget.isOnline ?? false,
-                showOnlineStatus: !isGroupConversation,
-                onProfileTap: !isGroupConversation && widget.toUserId != null
-                    ? _openProfile
-                    : null,
-                actions: !isGroupConversation && widget.toUserId != null
-                    ? [
-                        ChatUserMenu(
-                          userId: widget.toUserId!,
-                          userName: widget.toUserName ?? '',
-                        ),
-                      ]
-                    : null,
-              ),
-              resizeToAvoidBottomInset: true,
-              body: BlocBuilder<ChatViewModel, ChatViewState>(
-                builder: (context, state) {
-                  return ChatPageContentWidget(
-                    state: state,
-                    isGroupConversation: isGroupConversation,
-                    controller: controller,
-                    focusNode: inputFocusNode,
-                    scrollController: scrollController,
-                    onSend: sendCurrentMessage,
-                    onTyping: chatViewModel.onTyping,
-                    onRetryPrivate: chatViewModel.retryPrivateMessage,
-                    onRetryGroup: chatViewModel.retryGroupMessage,
-                  );
-                },
-              ),
-            ),
-          ],
+        child: Scaffold(
+          appBar: ChatAppBar(
+            photoURL: widget.photoURL,
+            userName: widget.toUserName ?? '',
+            groupName: widget.groupName,
+            isOnline: widget.isOnline ?? false,
+            showOnlineStatus: !isGroupConversation,
+            onProfileTap: !isGroupConversation && widget.toUserId != null
+                ? _openProfile
+                : null,
+            actions: !isGroupConversation && widget.toUserId != null
+                ? [
+                    ChatUserMenu(
+                      userId: widget.toUserId!,
+                      userName: widget.toUserName ?? '',
+                    ),
+                  ]
+                : null,
+          ),
+          resizeToAvoidBottomInset: true,
+          body: BlocBuilder<ChatViewModel, ChatViewState>(
+            builder: (context, state) {
+              return ChatPageContentWidget(
+                state: state,
+                isGroupConversation: isGroupConversation,
+                controller: controller,
+                focusNode: inputFocusNode,
+                scrollController: scrollController,
+                onSend: sendCurrentMessage,
+                onTyping: chatViewModel.onTyping,
+                onRetryPrivate: chatViewModel.retryPrivateMessage,
+                onRetryGroup: chatViewModel.retryGroupMessage,
+              );
+            },
+          ),
         ),
       ),
     );

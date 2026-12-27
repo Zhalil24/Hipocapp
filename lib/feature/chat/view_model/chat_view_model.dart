@@ -11,6 +11,7 @@ import 'package:hipocapp/product/service/interface/message_operation.dart';
 import 'package:hipocapp/product/state/base/base_cuibt.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 import 'package:hipocapp/product/utility/constans/hub_constants/hub_methods.dart';
+import 'package:hipocapp/product/utility/date/chat_time.dart';
 import 'package:signalr_netcore/hub_connection.dart';
 
 /// One open conversation (private or group).
@@ -97,7 +98,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
       _signalR.signal(HubMethods.markGroupRead, [groupId]);
     } else if (_peerUserId != 0) {
       await getMessageList(_peerUserId);
-      await markMessage(_peerUserId);
+      _signalR.signal(HubMethods.markRead, [_peerUserId]);
     }
   }
 
@@ -112,11 +113,10 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
   Future<void> getMessageList(int toUserId) async {
     final fromUserId = await _getUserId();
     final response = await _messageOperation.getMessageList(fromUserId, toUserId);
-    final loaded = response.map((message) => _withVisiblePrivateMessageTime(message, currentUserId: fromUserId)).toList();
     final unsent = (state.messageList ?? []).where(
-      (m) => (m.isPending || m.isFailed) && !loaded.any((l) => l.clientMessageId != null && l.clientMessageId == m.clientMessageId),
+      (m) => (m.isPending || m.isFailed) && !response.any((l) => l.clientMessageId != null && l.clientMessageId == m.clientMessageId),
     );
-    emit(state.copyWith(messageList: [...loaded, ...unsent]));
+    emit(state.copyWith(messageList: [...response, ...unsent]));
   }
 
   Future<void> sendPrivateMessage({
@@ -143,7 +143,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
         fromUserId: me,
         toUserId: toUserId,
         messageText: messageText,
-        sentAt: DateTime.now().toIso8601String(),
+        sentAt: ChatTime.now(),
         isRead: false,
         clientMessageId: clientMessageId,
         isPending: true,
@@ -265,14 +265,6 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     _handlers.forEach(_hubConnection.on);
   }
 
-  Future<void> markMessage(int toUserId) async {
-    final model = MarkMessageModel(
-      fromUserId: toUserId,
-      toUserId: await _getUserId(),
-    );
-    await _messageOperation.markMessage(model);
-  }
-
   Future<void> getGroupMessage(int groupId) async {
     await _getUserId();
     final loaded = await _messageOperation.getGroupMessage(groupId) ?? <GroupMessageModel>[];
@@ -306,7 +298,7 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
         fromUserId: me,
         fromUserName: state.userName,
         messageText: messageText,
-        sentOn: DateTime.now().toIso8601String(),
+        sentOn: ChatTime.now(),
         clientMessageId: clientMessageId,
         isPending: true,
       ),
@@ -364,18 +356,5 @@ final class ChatViewModel extends BaseCubit<ChatViewState> {
     bytes[8] = (bytes[8] & 0x3f) | 0x80;
     final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
     return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
-  }
-
-  MessageListModel _withVisiblePrivateMessageTime(
-    MessageListModel message, {
-    required int currentUserId,
-  }) {
-    if (message.fromUserId == currentUserId) {
-      return message;
-    }
-
-    return message.copyWith(
-      sentAt: DateTime.now().toIso8601String(),
-    );
   }
 }

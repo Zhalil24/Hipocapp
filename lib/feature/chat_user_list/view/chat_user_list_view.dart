@@ -83,6 +83,7 @@ class _ChatUserListViewState extends BaseState<ChatUserListView>
         isOnline: profile.isOnline ?? false,
         toUserId: targetUserId,
         toUserName: profile.username ?? '',
+        photoURL: profile.photoURL,
         manageSignalRLifecycle: false,
       ),
     );
@@ -100,10 +101,14 @@ class _ChatUserListViewState extends BaseState<ChatUserListView>
         isOnline: profile.isOnline ?? false,
         toUserId: targetUserId,
         toUserName: profile.username ?? '',
+        photoURL: profile.photoURL,
         manageSignalRLifecycle: false,
       ),
     );
+    if (!mounted) return;
     chatUserListViewModel.clearUnreadMessageCountForUser(targetUserId);
+    // The last message may have changed while the chat was open.
+    unawaited(chatUserListViewModel.getLastMessages(seedProfiles: chatUserListViewModel.state.lastMessageUsers));
   }
 
   Future<void> _openGroupChat(GroupModel group) async {

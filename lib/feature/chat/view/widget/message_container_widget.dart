@@ -1,170 +1,123 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:kartal/kartal.dart';
+import 'package:hipocapp/product/init/language/locale_keys.g.dart';
 
+/// One message bubble, private or group.
 class MessageContainerWidget extends StatelessWidget {
   const MessageContainerWidget({
-    super.key,
     required this.isMe,
     required this.message,
-    required this.date,
+    required this.time,
+    super.key,
     this.senderName,
     this.isPending = false,
     this.isFailed = false,
-    this.isRead = false,
+    this.isRead,
     this.onRetry,
   });
 
   final bool isMe;
   final String message;
-  final String date;
+
+  /// Only the clock; the day is shown between the messages.
+  final String time;
+
+  /// Shown above the text; null when the previous message is from the same person.
   final String? senderName;
 
   /// Waiting for the server: shown dimmed with a small spinner.
   final bool isPending;
 
-  /// Not sent; tapping "Tekrar dene" sends it again without creating a duplicate.
+  /// Not sent; "try again" sends it again without creating a duplicate.
   final bool isFailed;
 
-  /// The other user read it (✓✓); only shown on my messages.
-  final bool isRead;
+  /// Whether the other user read my message. Null in groups, which have no read receipts.
+  final bool? isRead;
   final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final normal = context.sized.normalValue;
-    final low = context.sized.lowValue;
+    final textColor = isMe ? colorScheme.onPrimary : colorScheme.onSurface;
+    final metaColor = isMe ? colorScheme.onPrimary.withValues(alpha: 0.85) : colorScheme.onSurfaceVariant;
+    const corner = Radius.circular(18);
+    const tail = Radius.circular(4);
 
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 220),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value * (isPending ? 0.7 : 1),
-        child: Transform.translate(offset: Offset(0, (1 - value) * 8), child: child),
-      ),
-      child: Align(
+    return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: context.sized.width * 0.76,
-        ),
-        child: Container(
-          margin: EdgeInsets.symmetric(vertical: low * 0.45),
-          padding: EdgeInsets.fromLTRB(
-            normal,
-            low * 0.95,
-            normal,
-            low * 0.9,
-          ),
-          decoration: BoxDecoration(
-            gradient: isMe
-                ? LinearGradient(
-                    colors: [
-                      colorScheme.primary,
-                      colorScheme.secondary.withValues(alpha: 0.84),
-                    ],
-                  )
-                : null,
-            color: isMe
-                ? null
-                : colorScheme.surfaceContainerHighest.withValues(alpha: 0.72),
-            borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(normal * 1.25),
-              topRight: Radius.circular(normal * 1.25),
-              bottomLeft: Radius.circular(isMe ? normal * 1.25 : low * 0.4),
-              bottomRight: Radius.circular(isMe ? low * 0.4 : normal * 1.25),
-            ),
-            border: Border.all(
-              color: isMe
-                  ? colorScheme.primary.withValues(alpha: 0.28)
-                  : colorScheme.outline.withValues(alpha: 0.12),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: colorScheme.shadow.withValues(alpha: isMe ? 0.14 : 0.06),
-                blurRadius: context.sized.height * 0.018,
-                offset: Offset(0, low * 0.45),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment:
-                isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if ((senderName?.trim().isNotEmpty ?? false) && !isMe) ...[
-                Text(
-                  senderName!.trim(),
-                  style: theme.textTheme.labelLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    color: colorScheme.primary,
+        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+        child: Column(
+          crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Opacity(
+              opacity: isPending ? 0.7 : 1,
+              child: Container(
+                margin: const EdgeInsets.symmetric(vertical: 2),
+                padding: const EdgeInsets.fromLTRB(14, 9, 12, 7),
+                decoration: BoxDecoration(
+                  color: isMe ? colorScheme.primary : colorScheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.only(
+                    topLeft: corner,
+                    topRight: corner,
+                    bottomLeft: isMe ? corner : tail,
+                    bottomRight: isMe ? tail : corner,
                   ),
                 ),
-                SizedBox(height: low * 0.45),
-              ],
-              Text(
-                message,
-                style: theme.textTheme.bodyLarge?.copyWith(
-                  color: isMe ? colorScheme.onPrimary : colorScheme.onSurface,
-                  height: 1.45,
-                ),
-              ),
-              SizedBox(height: low * 0.62),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _formatDate(date),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: isMe
-                          ? colorScheme.onPrimary.withValues(alpha: 0.78)
-                          : colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
+                child: Column(
+                  crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (senderName != null && !isMe)
+                      Text(
+                        senderName!,
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: colorScheme.primary,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    Text(
+                      message,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: textColor, height: 1.35),
                     ),
-                  ),
-                  if (isMe) ...[
-                    SizedBox(width: low * 0.5),
-                    _statusIcon(colorScheme),
+                    const SizedBox(height: 2),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(time, style: theme.textTheme.bodySmall?.copyWith(color: metaColor)),
+                        if (isMe) ...[
+                          const SizedBox(width: 4),
+                          _statusIcon(metaColor),
+                        ],
+                      ],
+                    ),
                   ],
-                ],
-              ),
-              if (isFailed)
-                TextButton.icon(
-                  onPressed: onRetry,
-                  style: TextButton.styleFrom(
-                    foregroundColor: colorScheme.onPrimary,
-                    visualDensity: VisualDensity.compact,
-                    padding: EdgeInsets.zero,
-                  ),
-                  icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Gönderilemedi · Tekrar dene'),
                 ),
-            ],
-          ),
+              ),
+            ),
+            if (isFailed)
+              TextButton.icon(
+                onPressed: onRetry,
+                style: TextButton.styleFrom(foregroundColor: colorScheme.error),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: Text(LocaleKeys.chat_send_failed_retry.tr()),
+              ),
+          ],
         ),
-      ),
       ),
     );
   }
 
-  Widget _statusIcon(ColorScheme colorScheme) {
-    final color = colorScheme.onPrimary.withValues(alpha: 0.85);
-    if (isFailed) return Icon(Icons.error_outline_rounded, size: 15, color: colorScheme.errorContainer);
+  Widget _statusIcon(Color color) {
+    if (isFailed) return Icon(Icons.error_outline_rounded, size: 16, color: color);
     if (isPending) {
-      return SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 1.6, color: color));
+      return SizedBox.square(
+        dimension: 12,
+        child: CircularProgressIndicator(strokeWidth: 1.6, color: color),
+      );
     }
-    return Icon(isRead ? Icons.done_all_rounded : Icons.done_rounded, size: 15, color: isRead ? Colors.lightBlueAccent : color);
-  }
-
-  String _formatDate(String dateStr) {
-    try {
-      final dateTime = DateTime.parse(dateStr);
-      return DateFormat('dd.MM.yyyy HH:mm').format(dateTime);
-    } on FormatException {
-      return dateStr;
-    }
+    return Icon((isRead ?? false) ? Icons.done_all_rounded : Icons.done_rounded, size: 16, color: color);
   }
 }

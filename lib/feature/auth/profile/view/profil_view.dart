@@ -269,6 +269,7 @@ class _ProfilViewState extends BaseState<ProfilView> with ProfileViewMixin {
       ChatRoute(
         toUserId: targetUserId,
         toUserName: state.profileModel?.username ?? widget.username ?? '',
+        photoURL: state.profileModel?.photoURL,
         isOnline: state.profileModel?.isOnline ?? false,
       ),
     );

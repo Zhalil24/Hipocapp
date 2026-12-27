@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:gen/gen.dart';
-import 'package:hipocapp/product/init/config/app_environment.dart';
 import 'package:hipocapp/product/service/interface/message_operation.dart';
 import 'package:hipocapp/product/service/manager/product_service_path.dart';
 import 'package:vexana/vexana.dart';
@@ -35,18 +34,6 @@ final class MessageService extends MessageOperation {
     }
 
     return [];
-  }
-
-  @override
-  Future<String?> markMessage(MarkMessageModel model) async {
-    final dio = Dio();
-    final fullUrl = '${AppEnvironmentItems.baseUrl.value + ProductServicePath.markMessage.value}';
-
-    final response = await dio.put<String>(
-      fullUrl,
-      data: model.toJson(),
-    );
-    return response.data;
   }
 
   @override

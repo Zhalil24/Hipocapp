@@ -1,9 +1,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:gen/gen.dart';
-import 'package:hipocapp/feature/chat/view/widget/group_message_container_widget.dart';
 import 'package:hipocapp/feature/chat/view/widget/message_container_widget.dart';
 import 'package:hipocapp/product/init/language/locale_keys.g.dart';
+import 'package:hipocapp/product/utility/date/chat_time.dart';
 import 'package:hipocapp/product/widget/skeleton/app_skeleton_box.dart';
 import 'package:hipocapp/product/widget/skeleton/app_skeleton_shimmer.dart';
 import 'package:kartal/kartal.dart';
@@ -35,135 +35,7 @@ class ChatMessageListWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normal = context.sized.normalValue;
-    final low = context.sized.lowValue;
-    final itemCount =
-        isGroupConversation ? groupMessageList.length : messageList.length;
-
-    return AppSurfaceCard(
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(normal * 1.6),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Theme.of(context).colorScheme.surface.withValues(alpha: 0.92),
-                Theme.of(context).colorScheme.surface.withValues(alpha: 0.82),
-              ],
-            ),
-          ),
-          child: Column(
-            children: [
-              Padding(
-                padding:
-                    EdgeInsets.fromLTRB(normal, normal, normal, low * 0.85),
-                child: Row(
-                  children: [
-                    Text(
-                      isGroupConversation
-                          ? LocaleKeys.chat_group_flow.tr()
-                          : LocaleKeys.chat_message_flow.tr(),
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: normal * 0.75,
-                        vertical: low * 0.72,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .primary
-                            .withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(normal * 1.2),
-                      ),
-                      child: Text(
-                        LocaleKeys.general_count_message.tr(
-                          namedArgs: {'count': '$itemCount'},
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.primary,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              Expanded(
-                child: _buildBody(context),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildBody(BuildContext context) {
-    final normal = context.sized.normalValue;
-    final low = context.sized.lowValue;
-
-    if (isLoading) {
-      return AppSkeletonShimmer(
-        child: ListView.builder(
-          padding: EdgeInsets.fromLTRB(normal, normal, normal, low * 1.2),
-          itemCount: 6,
-          itemBuilder: (context, index) {
-            final isOutgoing = index.isEven;
-            return Padding(
-              padding: EdgeInsets.only(bottom: low * 0.8),
-              child: Align(
-                alignment:
-                    isOutgoing ? Alignment.centerRight : Alignment.centerLeft,
-                child: Container(
-                  constraints: BoxConstraints(
-                    maxWidth: context.sized.width * 0.6,
-                  ),
-                  padding: EdgeInsets.all(normal * 0.8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .surfaceContainerHighest
-                        .withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(normal * 1.1),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      AppSkeletonBox(
-                        width: context.sized.width * (isOutgoing ? 0.24 : 0.3),
-                        height: context.sized.height * 0.015,
-                      ),
-                      SizedBox(height: low * 0.45),
-                      AppSkeletonBox(
-                        width: context.sized.width * (isOutgoing ? 0.34 : 0.4),
-                        height: context.sized.height * 0.015,
-                      ),
-                      SizedBox(height: low * 0.7),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: AppSkeletonBox(
-                          width: context.sized.width * 0.12,
-                          height: context.sized.height * 0.013,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      );
-    }
+    if (isLoading) return const _ChatSkeleton();
 
     if (isGroupConversation && groupMessageList.isEmpty) {
       return _ChatEmptyState(
@@ -181,48 +53,138 @@ class ChatMessageListWidget extends StatelessWidget {
       );
     }
 
-    final messageCount = isGroupConversation ? groupMessageList.length : messageList.length;
+    final items = isGroupConversation ? _groupItems() : _privateItems();
     // The list is reversed, so index 0 (the typing bubble) sits at the bottom.
     final typingOffset = isPeerTyping ? 1 : 0;
 
     return ListView.builder(
       controller: scrollController,
       reverse: true,
-      padding: EdgeInsets.fromLTRB(normal, normal, normal, low * 1.2),
-      itemCount: messageCount + typingOffset,
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      itemCount: items.length + typingOffset,
       itemBuilder: (context, index) {
         if (isPeerTyping && index == 0) {
           return const _TypingBubble();
         }
-        final itemIndex = index - typingOffset;
-        if (isGroupConversation) {
-          final message = groupMessageList[groupMessageList.length - 1 - itemIndex];
-          final isMe = message.fromUserId == currentUserId;
-          return GroupMessageContainerWidget(
-            key: ValueKey(message.clientMessageId ?? 'g${message.id}-$itemIndex'),
-            userName: message.fromUserName ?? '',
-            isMe: isMe,
-            date: message.sentOn ?? '',
-            message: message.messageText ?? '',
-            isPending: message.isPending,
-            isFailed: message.isFailed,
-            onRetry: () => onRetryGroup?.call(message),
-          );
-        }
+        final position = items.length - 1 - (index - typingOffset);
+        final item = items[position];
+        final previous = position > 0 ? items[position - 1] : null;
+        final time = item.time;
+        final startsDay = time != null && !ChatTime.isSameDay(previous?.time, time);
+        final startsSender = startsDay || previous?.senderId != item.senderId;
 
-        final message = messageList[messageList.length - 1 - itemIndex];
-        final isMe = message.fromUserId == currentUserId;
-        return MessageContainerWidget(
-          key: ValueKey(message.clientMessageId ?? 'p${message.id}-$itemIndex'),
-          isMe: isMe,
-          date: message.sentAt ?? '',
-          message: message.messageText ?? '',
-          isPending: message.isPending,
-          isFailed: message.isFailed,
-          isRead: message.isRead ?? false,
-          onRetry: () => onRetryPrivate?.call(message),
+        return Column(
+          key: ValueKey('${item.id}-$position'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (startsDay) _DaySeparator(label: ChatTime.day(time)) else if (startsSender) const SizedBox(height: 8),
+            MessageContainerWidget(
+              isMe: item.senderId == currentUserId,
+              message: item.text,
+              time: time == null ? '' : ChatTime.clock(time),
+              senderName: startsSender ? item.senderName : null,
+              isPending: item.isPending,
+              isFailed: item.isFailed,
+              isRead: item.isRead,
+              onRetry: item.onRetry,
+            ),
+          ],
         );
       },
+    );
+  }
+
+  List<_ChatItem> _privateItems() => [
+        for (final message in messageList)
+          (
+            id: message.clientMessageId ?? 'p${message.id}',
+            senderId: message.fromUserId,
+            senderName: null,
+            text: message.messageText ?? '',
+            time: ChatTime.parse(message.sentAt),
+            isPending: message.isPending,
+            isFailed: message.isFailed,
+            isRead: message.isRead ?? false,
+            onRetry: () => onRetryPrivate?.call(message),
+          ),
+      ];
+
+  List<_ChatItem> _groupItems() => [
+        for (final message in groupMessageList)
+          (
+            id: message.clientMessageId ?? 'g${message.id}',
+            senderId: message.fromUserId,
+            senderName: message.fromUserName,
+            text: message.messageText ?? '',
+            time: ChatTime.parse(message.sentOn, isGroup: true),
+            isPending: message.isPending,
+            isFailed: message.isFailed,
+            isRead: null,
+            onRetry: () => onRetryGroup?.call(message),
+          ),
+      ];
+}
+
+/// What a bubble needs, the same for private and group messages.
+typedef _ChatItem = ({
+  String id,
+  int? senderId,
+  String? senderName,
+  String text,
+  DateTime? time,
+  bool isPending,
+  bool isFailed,
+  bool? isRead,
+  VoidCallback onRetry,
+});
+
+class _DaySeparator extends StatelessWidget {
+  const _DaySeparator({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Center(
+      child: Container(
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Text(
+          label,
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
+}
+
+class _ChatSkeleton extends StatelessWidget {
+  const _ChatSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+
+    return AppSkeletonShimmer(
+      child: ListView.builder(
+        reverse: true,
+        physics: const NeverScrollableScrollPhysics(),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        itemCount: 8,
+        itemBuilder: (context, index) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Align(
+            alignment: index % 3 == 0 ? Alignment.centerRight : Alignment.centerLeft,
+            child: AppSkeletonBox(width: width * (index.isEven ? 0.55 : 0.4), height: 44, radius: 18),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -279,7 +241,7 @@ class _TypingBubbleState extends State<_TypingBubble> with SingleTickerProviderS
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.72),
+          color: colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
         ),
         child: AnimatedBuilder(

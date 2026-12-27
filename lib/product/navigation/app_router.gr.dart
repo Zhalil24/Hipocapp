@@ -69,6 +69,7 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
     Key? key,
     int? toUserId,
     String? toUserName,
+    String? photoURL,
     bool? isOnline,
     int? groupId,
     String? groupName,
@@ -80,6 +81,7 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
             key: key,
             toUserId: toUserId,
             toUserName: toUserName,
+            photoURL: photoURL,
             isOnline: isOnline,
             groupId: groupId,
             groupName: groupName,
@@ -100,6 +102,7 @@ class ChatRoute extends PageRouteInfo<ChatRouteArgs> {
         key: args.key,
         toUserId: args.toUserId,
         toUserName: args.toUserName,
+        photoURL: args.photoURL,
         isOnline: args.isOnline,
         groupId: args.groupId,
         groupName: args.groupName,
@@ -114,6 +117,7 @@ class ChatRouteArgs {
     this.key,
     this.toUserId,
     this.toUserName,
+    this.photoURL,
     this.isOnline,
     this.groupId,
     this.groupName,
@@ -126,6 +130,8 @@ class ChatRouteArgs {
 
   final String? toUserName;
 
+  final String? photoURL;
+
   final bool? isOnline;
 
   final int? groupId;
@@ -136,7 +142,7 @@ class ChatRouteArgs {
 
   @override
   String toString() {
-    return 'ChatRouteArgs{key: $key, toUserId: $toUserId, toUserName: $toUserName, isOnline: $isOnline, groupId: $groupId, groupName: $groupName, manageSignalRLifecycle: $manageSignalRLifecycle}';
+    return 'ChatRouteArgs{key: $key, toUserId: $toUserId, toUserName: $toUserName, photoURL: $photoURL, isOnline: $isOnline, groupId: $groupId, groupName: $groupName, manageSignalRLifecycle: $manageSignalRLifecycle}';
   }
 
   @override
@@ -146,6 +152,7 @@ class ChatRouteArgs {
     return key == other.key &&
         toUserId == other.toUserId &&
         toUserName == other.toUserName &&
+        photoURL == other.photoURL &&
         isOnline == other.isOnline &&
         groupId == other.groupId &&
         groupName == other.groupName &&
@@ -157,6 +164,7 @@ class ChatRouteArgs {
       key.hashCode ^
       toUserId.hashCode ^
       toUserName.hashCode ^
+      photoURL.hashCode ^
       isOnline.hashCode ^
       groupId.hashCode ^
       groupName.hashCode ^

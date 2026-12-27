@@ -293,8 +293,10 @@
   },
   "chat": {
     "fallback_title": "Sohbet",
-    "message_flow": "Mesaj akışı",
-    "group_flow": "Grup akışı",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "you": "Sen",
+    "send_failed_retry": "Gönderilemedi · Tekrar dene",
     "invalid_message": "[Geçersiz mesaj]",
     "decrypt_error": "[Çözüm hatası]",
     "encrypt_error": "[Şifreleme hatası]",
