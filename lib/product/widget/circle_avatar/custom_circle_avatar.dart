@@ -20,15 +20,31 @@ class CustomCircleAvatar extends StatefulWidget {
 }
 
 class _CustomCircleAvatarState extends State<CustomCircleAvatar> {
+  // Set when the image cannot be loaded (missing file, network error); the default icon is shown instead.
+  bool _failed = false;
+
+  @override
+  void didUpdateWidget(covariant CustomCircleAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.imageURL != widget.imageURL) _failed = false;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final fullImageUrl = '${AppEnvironmentItems.baseUrl.value}${widget.imageURL}';
+    var path = widget.imageURL.trim().replaceAll(r'\', '/');
+    if (path.startsWith('/')) path = path.substring(1);
+    final showImage = path.isNotEmpty && !_failed;
 
     return CircleAvatar(
       radius: widget.radius,
       backgroundColor: widget.backgroundColor,
-      backgroundImage: widget.imageURL.isNotEmpty ? NetworkImage(fullImageUrl) : null,
-      child: widget.imageURL.isEmpty ? Icon(widget.icon, size: widget.radius) : null,
+      backgroundImage: showImage ? NetworkImage('${AppEnvironmentItems.baseUrl.value}$path') : null,
+      onBackgroundImageError: showImage
+          ? (_, __) {
+              if (mounted) setState(() => _failed = true);
+            }
+          : null,
+      child: showImage ? null : Icon(widget.icon, size: widget.radius),
     );
   }
 }
