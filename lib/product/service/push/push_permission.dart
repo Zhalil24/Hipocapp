@@ -30,8 +30,21 @@ final class PushPermission {
     return status.isGranted;
   }
 
-  /// Sends the push token to the API. Safe to call on every app start; it only updates the device.
-  /// Does nothing while signed out: the device is registered right after login.
+  /// Registers the device of a signed-in user, and asks first when the user was never asked,
+  /// e.g. because the introduction was passed before notifications existed.
+  /// Whoever said no is not asked again; the account settings still offer it.
+  Future<void> ensureRegistered() async {
+    final permission = Permission.notification;
+    final wasRefused = await permission.isPermanentlyDenied || await permission.shouldShowRequestRationale;
+    if (!await isGranted() && !wasRefused) {
+      await request();
+    } else {
+      await registerDevice();
+    }
+  }
+
+  /// Sends the push token to the API. Safe to call again; it only updates the device.
+  /// Does nothing while signed out.
   Future<void> registerDevice() async {
     final provider = tokenProvider;
     if (provider == null || !await isGranted()) return;

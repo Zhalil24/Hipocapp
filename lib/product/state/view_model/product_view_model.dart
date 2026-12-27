@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:hipocapp/product/cache/model/onboarding_cache_model.dart';
@@ -88,8 +86,6 @@ final class ProductViewModel extends BaseCubit<ProdcutState> {
     emit(state.copyWith(isLogin: true));
     final userId = await _getUserId();
     await ProductStateItems.signalRService.startConnection();
-    // Not awaited: getting a push token may take seconds and must not hold up the login.
-    unawaited(PushPermission.instance.registerDevice());
     await ProductStateItems.sessionManager.loadPermissions();
     return userId;
   }
