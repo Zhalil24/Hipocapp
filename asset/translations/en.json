@@ -293,6 +293,12 @@
       "open_direct": "Open the community channel and join the conversation directly"
     }
   },
+  "app_update": {
+    "title": "A new version is available",
+    "message": "Update the app on Google Play to get the latest improvements and fixes.",
+    "later": "Later",
+    "action": "Update"
+  },
   "moderation": {
     "title": "Moderation",
     "reports": "Reports",

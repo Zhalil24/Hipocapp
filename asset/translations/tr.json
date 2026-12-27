@@ -293,6 +293,12 @@
       "open_direct": "Topluluk kanalını aç ve sohbete doğrudan bağlan"
     }
   },
+  "app_update": {
+    "title": "Yeni sürüm var",
+    "message": "Son yenilikler ve düzeltmeler için uygulamayı Google Play'den güncelle.",
+    "later": "Sonra",
+    "action": "Güncelle"
+  },
   "moderation": {
     "title": "Yönetim",
     "reports": "Şikâyetler",

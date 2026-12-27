@@ -8,6 +8,7 @@ import 'package:hipocapp/product/service/last_entries_service.dart';
 import 'package:hipocapp/product/service/manager/product_network_error_manager.dart';
 import 'package:hipocapp/product/service/random_entries_servise.dart';
 import 'package:hipocapp/product/service/title_service.dart';
+import 'package:hipocapp/product/service/update/app_update_checker.dart';
 import 'package:hipocapp/product/state/base/base_state.dart';
 import 'package:hipocapp/product/state/container/product_satate_items.dart';
 
@@ -39,6 +40,9 @@ mixin HomeViewMixin on BaseState<HomeView> {
     // Groups are only for signed-in users.
     if (productViewModel.state.isLogin) unawaited(_homeViewModel.getGroupList());
     timer = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(AppUpdateChecker.check(context));
+    });
   }
 
   @override
